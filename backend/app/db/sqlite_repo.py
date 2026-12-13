@@ -35,6 +35,19 @@ class SQLiteRepository(DatabaseRepository):
         with self._lock:
             schema_sql = Path(self.schema_path).read_text(encoding="utf-8")
             self._conn.executescript(schema_sql)
+            # Ensure existing SQLite files receive non-destructive lesson column upgrades
+            cols = {
+                row["name"]
+                for row in self._conn.execute("PRAGMA table_info(lessons)").fetchall()
+            }
+            for col_name, col_def in (
+                ("target_batch_id", "TEXT"),
+                ("target_student_uids_json", "TEXT NOT NULL DEFAULT '[]'"),
+                ("attachment_filename", "TEXT"),
+                ("created_by_uid", "TEXT"),
+            ):
+                if col_name not in cols:
+                    self._conn.execute(f"ALTER TABLE lessons ADD COLUMN {col_name} {col_def}")
             self._conn.commit()
 
     # --- Users ---
@@ -339,6 +352,10 @@ class SQLiteRepository(DatabaseRepository):
             "checkpoints": _loads(row["checkpoints_json"], []),
             "isAIGenerated": bool(row["is_ai_generated"]),
             "isSampleData": bool(row["is_sample_data"]),
+            "targetBatchId": row["target_batch_id"] if "target_batch_id" in row.keys() else None,
+            "targetStudentUids": _loads(row["target_student_uids_json"], []) if "target_student_uids_json" in row.keys() else [],
+            "attachmentFilename": row["attachment_filename"] if "attachment_filename" in row.keys() else None,
+            "createdByUid": row["created_by_uid"] if "created_by_uid" in row.keys() else None,
         }
 
     def list_lessons(self, course_id: str | None = None) -> list[dict[str, Any]]:
@@ -367,9 +384,11 @@ class SQLiteRepository(DatabaseRepository):
                 """
                 INSERT INTO lessons (lesson_id, course_id, topic_id, title, description,
                                      difficulty, subject, estimated_minutes, order_index,
-                                     content_markdown, checkpoints_json, is_ai_generated, is_sample_data)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                     content_markdown, checkpoints_json, is_ai_generated, is_sample_data,
+                                     target_batch_id, target_student_uids_json, attachment_filename, created_by_uid)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(lesson_id) DO UPDATE SET
+                    topic_id = excluded.topic_id,
                     title = excluded.title,
                     description = excluded.description,
                     difficulty = excluded.difficulty,
@@ -379,7 +398,11 @@ class SQLiteRepository(DatabaseRepository):
                     content_markdown = excluded.content_markdown,
                     checkpoints_json = excluded.checkpoints_json,
                     is_ai_generated = excluded.is_ai_generated,
-                    is_sample_data = excluded.is_sample_data
+                    is_sample_data = excluded.is_sample_data,
+                    target_batch_id = excluded.target_batch_id,
+                    target_student_uids_json = excluded.target_student_uids_json,
+                    attachment_filename = excluded.attachment_filename,
+                    created_by_uid = excluded.created_by_uid
                 """,
                 (
                     lesson["lessonId"],
@@ -395,6 +418,10 @@ class SQLiteRepository(DatabaseRepository):
                     _dumps(lesson.get("checkpoints", [])),
                     int(lesson.get("isAIGenerated", False)),
                     int(lesson.get("isSampleData", False)),
+                    lesson.get("targetBatchId"),
+                    _dumps(lesson.get("targetStudentUids", [])),
+                    lesson.get("attachmentFilename"),
+                    lesson.get("createdByUid"),
                 ),
             )
             self._conn.commit()
@@ -977,6 +1004,17 @@ class SQLiteRepository(DatabaseRepository):
             self._conn.commit()
             return self.get_document(doc["documentId"]) or doc
 
+    def delete_document(self, document_id: str) -> bool:
+        with self._lock:
+            self._conn.execute(
+                "DELETE FROM document_chunks WHERE document_id = ?", (document_id,)
+            )
+            cur = self._conn.execute(
+                "DELETE FROM documents WHERE document_id = ?", (document_id,)
+            )
+            self._conn.commit()
+            return cur.rowcount > 0
+
     def list_document_chunks(
         self, document_id: str | None = None, course_id: str | None = None
     ) -> list[dict[str, Any]]:
@@ -1145,6 +1183,70 @@ class SQLiteRepository(DatabaseRepository):
             self._conn.commit()
             return log
 
+    # --- Batches / Student Groups ---
+    def _row_to_batch(self, row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "batchId": row["batch_id"],
+            "courseId": row["course_id"],
+            "teacherUid": row["teacher_uid"],
+            "name": row["name"],
+            "inviteCode": row["invite_code"],
+            "memberUids": _loads(row["member_uids_json"], []),
+            "createdAt": row["created_at"],
+        }
+
+    def list_batches(
+        self, teacher_uid: str | None = None, member_uid: str | None = None
+    ) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute("SELECT * FROM batches ORDER BY created_at DESC").fetchall()
+            items = [self._row_to_batch(r) for r in rows]
+            if teacher_uid:
+                items = [b for b in items if b["teacherUid"] == teacher_uid]
+            if member_uid:
+                items = [b for b in items if member_uid in b.get("memberUids", [])]
+            return items
+
+    def get_batch(self, batch_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM batches WHERE batch_id = ?", (batch_id,)
+            ).fetchone()
+            return self._row_to_batch(row) if row else None
+
+    def get_batch_by_invite_code(self, invite_code: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM batches WHERE UPPER(invite_code) = UPPER(?)",
+                (invite_code.strip(),),
+            ).fetchone()
+            return self._row_to_batch(row) if row else None
+
+    def upsert_batch(self, batch: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO batches (batch_id, course_id, teacher_uid, name, invite_code, member_uids_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(batch_id) DO UPDATE SET
+                    course_id = excluded.course_id,
+                    name = excluded.name,
+                    invite_code = excluded.invite_code,
+                    member_uids_json = excluded.member_uids_json
+                """,
+                (
+                    batch["batchId"],
+                    batch["courseId"],
+                    batch["teacherUid"],
+                    batch["name"],
+                    batch["inviteCode"],
+                    _dumps(batch.get("memberUids", [])),
+                    batch["createdAt"],
+                ),
+            )
+            self._conn.commit()
+            return self.get_batch(batch["batchId"]) or batch
+
     def list_recommendation_logs(self, uid: str, limit: int = 50) -> list[dict[str, Any]]:
         with self._lock:
             rows = self._conn.execute(
@@ -1190,6 +1292,70 @@ class SQLiteRepository(DatabaseRepository):
             )
             self._conn.commit()
             return log
+
+    # --- Batches / Student Groups ---
+    def _row_to_batch(self, row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "batchId": row["batch_id"],
+            "courseId": row["course_id"],
+            "teacherUid": row["teacher_uid"],
+            "name": row["name"],
+            "inviteCode": row["invite_code"],
+            "memberUids": _loads(row["member_uids_json"], []),
+            "createdAt": row["created_at"],
+        }
+
+    def list_batches(
+        self, teacher_uid: str | None = None, member_uid: str | None = None
+    ) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute("SELECT * FROM batches ORDER BY created_at DESC").fetchall()
+            items = [self._row_to_batch(r) for r in rows]
+            if teacher_uid:
+                items = [b for b in items if b["teacherUid"] == teacher_uid]
+            if member_uid:
+                items = [b for b in items if member_uid in b.get("memberUids", [])]
+            return items
+
+    def get_batch(self, batch_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM batches WHERE batch_id = ?", (batch_id,)
+            ).fetchone()
+            return self._row_to_batch(row) if row else None
+
+    def get_batch_by_invite_code(self, invite_code: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM batches WHERE UPPER(invite_code) = UPPER(?)",
+                (invite_code.strip(),),
+            ).fetchone()
+            return self._row_to_batch(row) if row else None
+
+    def upsert_batch(self, batch: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO batches (batch_id, course_id, teacher_uid, name, invite_code, member_uids_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(batch_id) DO UPDATE SET
+                    course_id = excluded.course_id,
+                    name = excluded.name,
+                    invite_code = excluded.invite_code,
+                    member_uids_json = excluded.member_uids_json
+                """,
+                (
+                    batch["batchId"],
+                    batch["courseId"],
+                    batch["teacherUid"],
+                    batch["name"],
+                    batch["inviteCode"],
+                    _dumps(batch.get("memberUids", [])),
+                    batch["createdAt"],
+                ),
+            )
+            self._conn.commit()
+            return self.get_batch(batch["batchId"]) or batch
 
     # --- Data Export & Deletion (FR-21) ---
     def export_user_data(self, uid: str) -> dict[str, Any]:

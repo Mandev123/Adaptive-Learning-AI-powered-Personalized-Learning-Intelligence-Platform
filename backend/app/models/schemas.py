@@ -307,3 +307,36 @@ class ClassTrapCheckRequest(BaseModel):
     trapId: str
     chosenOption: str
 
+
+class BatchCreateRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    courseId: Optional[str] = Field(default=None, max_length=80)
+    studentUids: List[str] = Field(default_factory=list, max_length=200)
+
+
+class BatchMembersRequest(BaseModel):
+    addUids: List[str] = Field(default_factory=list, max_length=100)
+    addEmails: List[str] = Field(default_factory=list, max_length=100)
+    removeUids: List[str] = Field(default_factory=list, max_length=100)
+
+
+class BatchJoinRequest(BaseModel):
+    inviteCodeOrUrl: str = Field(min_length=3, max_length=300)
+
+
+class TeacherLessonCreateRequest(BaseModel):
+    courseId: str = Field(min_length=2, max_length=80)
+    topicId: Optional[str] = None
+    newTopicTitle: Optional[str] = Field(default=None, max_length=120)
+    title: str = Field(min_length=2, max_length=160)
+    description: str = Field(default="", max_length=500)
+    difficulty: Literal["Beginner", "Intermediate", "Advanced"] = "Intermediate"
+    estimatedMinutes: int = Field(default=15, ge=5, le=180)
+    contentMarkdown: str = Field(default="", max_length=40000)
+    checkpoints: List[str] = Field(default_factory=list, max_length=10)
+    targetBatchId: Optional[str] = None
+    targetStudentUids: List[str] = Field(default_factory=list, max_length=200)
+    filename: Optional[str] = None
+    mimeType: Optional[str] = None
+    fileBase64: Optional[str] = None
+

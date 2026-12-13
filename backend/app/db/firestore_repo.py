@@ -236,6 +236,15 @@ class FirestoreRepository(DatabaseRepository):
     def upsert_document(self, doc: dict[str, Any]) -> dict[str, Any]:
         return self._set_doc("documents", doc["documentId"], doc)
 
+    def delete_document(self, document_id: str) -> bool:
+        chunks = self.db.collection("documentChunks").where("documentId", "==", document_id).stream()
+        for ch in chunks:
+            ch.reference.delete()
+        doc_ref = self.db.collection("documents").document(document_id)
+        exists = doc_ref.get().exists
+        doc_ref.delete()
+        return bool(exists)
+
     def list_document_chunks(
         self, document_id: str | None = None, course_id: str | None = None
     ) -> list[dict[str, Any]]:
@@ -283,6 +292,31 @@ class FirestoreRepository(DatabaseRepository):
 
     def insert_audit_log(self, log: dict[str, Any]) -> dict[str, Any]:
         return self._set_doc("auditLogs", log["auditId"], log)
+
+    # Batches / Student Groups
+    def list_batches(
+        self, teacher_uid: str | None = None, member_uid: str | None = None
+    ) -> list[dict[str, Any]]:
+        ref = self.db.collection("batches")
+        if teacher_uid:
+            ref = ref.where("teacherUid", "==", teacher_uid)
+        items = [d.to_dict() for d in ref.stream()]
+        if member_uid:
+            items = [b for b in items if member_uid in b.get("memberUids", [])]
+        return sorted(items, key=lambda x: x.get("createdAt", ""), reverse=True)
+
+    def get_batch(self, batch_id: str) -> dict[str, Any] | None:
+        return self._get_doc("batches", batch_id)
+
+    def get_batch_by_invite_code(self, invite_code: str) -> dict[str, Any] | None:
+        code = invite_code.strip().upper()
+        docs = self.db.collection("batches").where("inviteCode", "==", code).limit(1).stream()
+        for d in docs:
+            return d.to_dict()
+        return None
+
+    def upsert_batch(self, batch: dict[str, Any]) -> dict[str, Any]:
+        return self._set_doc("batches", batch["batchId"], batch)
 
     def export_user_data(self, uid: str) -> dict[str, Any]:
         return {

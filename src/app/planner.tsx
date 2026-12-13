@@ -14,6 +14,7 @@ import {
 import { AuroraDecor, FadeSlideIn } from "../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
+import { useThemeMode } from "../context/ThemeContext";
 import { apiClient } from "../services/apiClient";
 import type { ExamForecastResponse, StudyPlan } from "../types/domain";
 
@@ -65,6 +66,7 @@ const STARTER_PLAN: StudyPlan = {
 
 export default function PlannerScreen() {
   const router = useRouter();
+  const { palette, isDark } = useThemeMode();
   const { backendOnline } = useAuth();
 
   const [plans, setPlans] = useState<StudyPlan[]>([STARTER_PLAN]);
@@ -196,28 +198,33 @@ export default function PlannerScreen() {
   }
 
   return (
-    <View style={styles.screen}>
-      <AuroraDecor />
+    <View style={[styles.screen, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => router.back()} style={styles.backLink}>
-          <Ionicons name="arrow-back" size={18} color={AppPalette.primary} />
-          <Text style={styles.backLinkText}>Back</Text>
+          <Ionicons name="arrow-back" size={18} color={palette.primary} />
+          <Text style={[styles.backLinkText, { color: palette.primary }]}>Back</Text>
         </Pressable>
 
         <FadeSlideIn delay={0}>
-          <View style={styles.heroBanner}>
+          <View style={[styles.heroBanner, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
-            <Text style={styles.heroEyebrow}>EXAM READINESS &amp; SCHEDULE</Text>
+            <Text style={styles.heroEyebrow}>SCHEDULE</Text>
             <Text style={styles.heading}>Study Planner</Text>
             <Text style={styles.subtitle}>
-              Personalized daily tasks tailored to your exam dates and topic progress.
+              Daily study tasks tailored to your exam dates.
             </Text>
           </View>
         </FadeSlideIn>
 
       {forecast && (
-        <View style={styles.forecastCard}>
-          <Text style={styles.label}>COUNTERFACTUAL EXAM-DAY SCORE FORECAST</Text>
+        <View
+          style={[
+            styles.forecastCard,
+            { backgroundColor: palette.surface, borderColor: palette.border },
+          ]}
+        >
+          <Text style={[styles.label, { color: palette.primary }]}>EXAM READINESS FORECAST</Text>
           <View style={styles.forecastRow}>
             <View style={styles.forecastStat}>
               <Text style={styles.forecastVal}>{forecast.currentReadinessPct}%</Text>
@@ -254,8 +261,13 @@ export default function PlannerScreen() {
         </View>
       )}
 
-      <View style={styles.card}>
-        <Text style={styles.label}>CREATE A STUDY PLAN</Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: palette.surface, borderColor: palette.border },
+        ]}
+      >
+        <Text style={[styles.label, { color: palette.primary }]}>CREATE STUDY PLAN</Text>
         <TextInput
           style={styles.input}
           value={title}

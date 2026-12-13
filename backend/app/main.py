@@ -13,18 +13,23 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.db.base import DatabaseRepository
 from app.db.firestore_repo import FirestoreRepository
+from app.db.resilient_repo import ResilientRepository
 from app.db.seed import seed_database
 from app.db.sqlite_repo import SQLiteRepository
 
 
 def create_repository(settings: Settings) -> DatabaseRepository:
+    sqlite_repo = SQLiteRepository(settings.sqlite_path, settings.schema_path)
     if settings.db_backend == "firestore":
-        repo: DatabaseRepository = FirestoreRepository(settings.firebase_project_id)
+        primary = FirestoreRepository(settings.firebase_project_id)
+        repo: DatabaseRepository = ResilientRepository(
+            primary=primary,
+            fallback=sqlite_repo,
+            seed_path=settings.seed_path,
+        )
         repo.initialize()
-        if not repo.list_courses():
-            seed_database(repo, settings.seed_path)
     else:
-        repo = SQLiteRepository(settings.sqlite_path, settings.schema_path)
+        repo = sqlite_repo
         repo.initialize()
         seed_database(repo, settings.seed_path)
     return repo

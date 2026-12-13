@@ -15,6 +15,7 @@ import { AuroraDecor, FadeSlideIn } from "../../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { getCourseLessons } from "../../config/lessonService";
 import { useAuth } from "../../context/AuthContext";
+import { useThemeMode } from "../../context/ThemeContext";
 import { apiClient } from "../../services/apiClient";
 import type {
   BranchNode,
@@ -44,6 +45,7 @@ export default function BranchSimulatorScreen() {
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
 
   const [actions, setActions] = useState<SimulationActionItem[]>([]);
+  const { palette, isDark } = useThemeMode();
   const [simResult, setSimResult] = useState<BranchSimulationResult | null>(null);
   const [memoryGate, setMemoryGate] = useState<MemoryGateResponse | null>(null);
   const [rootCause, setRootCause] = useState<RootCauseDiagnostic | null>(null);
@@ -221,18 +223,18 @@ export default function BranchSimulatorScreen() {
   const simulatedRec: Recommendation | null = simResult?.recommendedNext ?? null;
 
   return (
-    <View style={styles.screen}>
-      <AuroraDecor />
+    <View style={[styles.screen, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <FadeSlideIn delay={0}>
-          <View style={styles.heroCard}>
+          <View style={[styles.heroCard, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
             <View style={styles.headerRow}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.heroEyebrow}>STUDY ROADMAP</Text>
                 <Text style={styles.heroHeading}>Learning Path Simulator</Text>
                 <Text style={styles.heroSubtitle}>
-                  See what to study first and preview how passing topics unlocks the next ones — your real grades stay safe.
+                  Preview how passing topics unlocks the next ones — without changing your real scores.
                 </Text>
               </View>
               {actions.length > 0 && (
@@ -245,13 +247,15 @@ export default function BranchSimulatorScreen() {
           </View>
         </FadeSlideIn>
 
-      {/* Plain-English 3-Step Guide */}
-      <View style={styles.guideCard}>
-        <Text style={styles.guideTitle}>How to use this page (3 quick steps)</Text>
-        <Text style={styles.guideStep}>1. Pick a subject below.</Text>
-        <Text style={styles.guideStep}>2. Tap any topic box to see what you need before starting it.</Text>
-        <Text style={styles.guideStep}>
-          3. Tap &ldquo;Suppose I Pass Quiz&rdquo; to preview what unlocks next without changing your real scores.
+      {/* Quick Tip */}
+      <View
+        style={[
+          styles.guideCard,
+          { backgroundColor: palette.surface, borderColor: palette.border },
+        ]}
+      >
+        <Text style={[styles.guideStep, { color: palette.textSecondary }]}>
+          Pick a subject, tap any topic, and preview what unlocks when you pass its quiz.
         </Text>
       </View>
 

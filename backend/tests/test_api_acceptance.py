@@ -704,3 +704,135 @@ def test_all_seven_novel_intelligence_features(client: TestClient):
     )
     assert trap_check.status_code == 200
     assert trap_check.json()["isCorrect"] is True
+
+
+def test_professor_batches_lesson_publish_and_otp_reset(client: TestClient):
+    teacher_hdr = _auth_header(client, "teacher_demo_1")
+    mandev_hdr = _auth_header(client, "student_demo_1")
+    samir_hdr = _auth_header(client, "student_demo_2")
+
+    # Professor lists available students
+    st_res = client.get("/api/v1/teacher/students", headers=teacher_hdr)
+    assert st_res.status_code == 200
+    assert any(s["uid"] == "student_demo_1" for s in st_res.json()["students"])
+
+    # Student cannot create a batch
+    forbidden = client.post(
+        "/api/v1/batches",
+        headers=mandev_hdr,
+        json={"name": "Unauthorized Group", "courseId": "course_networks", "studentUids": []},
+    )
+    assert forbidden.status_code == 403
+
+    # Professor creates a batch with Mandev and gets invite link
+    batch_res = client.post(
+        "/api/v1/batches",
+        headers=teacher_hdr,
+        json={
+            "name": "MCA 2026 Networks Batch",
+            "courseId": "course_networks",
+            "studentUids": ["student_demo_1"],
+        },
+    )
+    assert batch_res.status_code == 200
+    batch = batch_res.json()
+    assert batch["memberCount"] == 1
+    assert "code=" in batch["inviteLink"]
+
+    # Professor publishes a lesson targeted to that batch on a brand-new topic
+    import base64 as _b64
+
+    lesson_res = client.post(
+        "/api/v1/teacher/lessons",
+        headers=teacher_hdr,
+        json={
+            "courseId": "course_networks",
+            "topicId": "__new__",
+            "newTopicTitle": "Software Defined Networking",
+            "title": "SDN Control vs Data Plane",
+            "difficulty": "Intermediate",
+            "estimatedMinutes": 20,
+            "contentMarkdown": "SDN decouples control plane from forwarding devices.",
+            "targetBatchId": batch["batchId"],
+            "filename": "sdn_notes.txt",
+            "mimeType": "text/plain",
+            "fileBase64": _b64.b64encode(b"OpenFlow manages flow tables.").decode("ascii"),
+        },
+    )
+    assert lesson_res.status_code == 200
+    published = lesson_res.json()["lesson"]
+    assert published["targetBatchId"] == batch["batchId"]
+    assert "OpenFlow" in published["contentMarkdown"]
+
+    # Mandev (in batch) sees the lesson; Samir (not yet in batch) gets 403
+    mandev_lessons = client.get("/api/v1/courses/course_networks/lessons", headers=mandev_hdr).json()["lessons"]
+    assert any(l["lessonId"] == published["lessonId"] for l in mandev_lessons)
+    samir_direct = client.get(f"/api/v1/lessons/{published['lessonId']}", headers=samir_hdr)
+    assert samir_direct.status_code == 403
+
+    # Samir joins via invite link URL -> now sees the batch lesson!
+    join_res = client.post(
+        "/api/v1/batches/join",
+        headers=samir_hdr,
+        json={"inviteCodeOrUrl": batch["inviteLink"]},
+    )
+    assert join_res.status_code == 200
+    assert join_res.json()["joined"] is True
+    samir_direct_after = client.get(f"/api/v1/lessons/{published['lessonId']}", headers=samir_hdr)
+    assert samir_direct_after.status_code == 200
+
+    # OTP email fallback checks 6-digit code
+    otp_req = client.post("/api/v1/auth/forgot-password", json={"email": "mandev@learnmind.edu"})
+    assert otp_req.status_code == 200
+    assert len(otp_req.json()["demoResetCode"]) == 6
+
+
+def test_delete_uploaded_note_endpoint(client: TestClient):
+    mandev_hdr = _auth_header(client, "student_demo_1")
+    samir_hdr = _auth_header(client, "student_demo_2")
+
+    up = client.post(
+        "/api/v1/documents/text",
+        headers=mandev_hdr,
+        json={
+            "courseId": "course_networks",
+            "filename": "Temp_Note_To_Delete.txt",
+            "content": "Temporary study note on BGP routing and Autonomous Systems.",
+            "visibility": "private",
+        },
+    )
+    assert up.status_code == 200
+    doc_id = up.json()["documentId"]
+
+    # Another student cannot delete Mandev's note
+    forbidden = client.delete(f"/api/v1/documents/{doc_id}", headers=samir_hdr)
+    assert forbidden.status_code == 403
+
+    # Owner deletes note cleanly
+    deleted = client.delete(f"/api/v1/documents/{doc_id}", headers=mandev_hdr)
+    assert deleted.status_code == 200
+    assert deleted.json()["deleted"] is True
+
+    remaining = client.get("/api/v1/documents", headers=mandev_hdr).json()["documents"]
+    assert not any(d["documentId"] == doc_id for d in remaining)
+
+
+def test_resilient_repository_falls_back_on_firestore_quota(tmp_path):
+    from app.core.config import DEFAULT_SCHEMA_PATH, DEFAULT_SEED_PATH
+    from app.db.resilient_repo import ResilientRepository
+    from app.db.sqlite_repo import SQLiteRepository
+
+    class _QuotaFailingPrimary(SQLiteRepository):
+        def get_user(self, uid: str):
+            raise RuntimeError("429 Quota exceeded.")
+
+    fallback = SQLiteRepository(str(tmp_path / "fallback.db"), str(DEFAULT_SCHEMA_PATH))
+    repo = ResilientRepository(
+        primary=_QuotaFailingPrimary(str(tmp_path / "unused.db"), str(DEFAULT_SCHEMA_PATH)),
+        fallback=fallback,
+        seed_path=str(DEFAULT_SEED_PATH),
+    )
+    repo.initialize()
+    user = repo.get_user("student_demo_1")
+    assert user is not None
+    assert user["displayName"] == "Mandev"

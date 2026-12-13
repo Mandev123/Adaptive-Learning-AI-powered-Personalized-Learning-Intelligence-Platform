@@ -7,7 +7,7 @@ import hashlib
 import hmac
 import secrets
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
@@ -27,6 +27,9 @@ from app.db.base import DatabaseRepository
 from app.models.schemas import (
     AssessmentSubmitRequest,
     Base64DocumentUploadRequest,
+    BatchCreateRequest,
+    BatchJoinRequest,
+    BatchMembersRequest,
     BranchSimulationRequest,
     ClassTrapCheckRequest,
     DevLoginRequest,
@@ -41,6 +44,7 @@ from app.models.schemas import (
     StudyPlanCreateRequest,
     StudyPlanRecalculateRequest,
     SyllabusGapRequest,
+    TeacherLessonCreateRequest,
     TextDocumentUploadRequest,
     TutorChatRequest,
     UpdatePreferencesRequest,
@@ -50,6 +54,7 @@ from app.models.schemas import (
 from app.services.analytics import build_student_analytics, build_teacher_class_analytics
 from app.services.bkt import apply_evidence_to_twin, refresh_student_twin
 from app.services.graph import topological_order
+from app.services.mailer import send_otp_email
 from app.services.novel_intelligence import (
     analyze_micro_telemetry,
     check_class_trap_answer,
@@ -64,8 +69,10 @@ from app.services.novel_intelligence import (
 from app.services.planner import generate_study_plan, recalculate_study_plan
 from app.services.rag import (
     answer_with_rag_tutor,
+    extract_pages_from_bytes,
     generate_quiz_draft_from_notes,
     ingest_document,
+    validate_upload,
 )
 from app.services.rate_limit import SlidingWindowRateLimiter
 from app.services.recommender import recommend_next_activities
@@ -219,6 +226,7 @@ def register_account(
 @router.post("/auth/forgot-password", tags=["auth"])
 def forgot_password(
     body: ForgotPasswordRequest,
+    settings: Settings = Depends(get_settings),
     repo: DatabaseRepository = Depends(get_repo),
 ) -> dict[str, Any]:
     email_norm = body.email.strip().lower()
@@ -235,27 +243,54 @@ def forgot_password(
         raise ApiError(404, "USER_NOT_FOUND", "No account found with that email address.")
 
     prefs = dict(matched.get("preferences", {}))
-    now = _utc_now()
+    now_dt = datetime.now(timezone.utc)
+    now = now_dt.isoformat()
 
     if body.newPassword is None:
-        code = "482910"
+        code = f"{secrets.randbelow(900000) + 100000}"
         prefs["resetCode"] = code
+        prefs["resetCodeExpiresAt"] = (now_dt + timedelta(minutes=10)).isoformat()
         matched["preferences"] = prefs
         matched["updatedAt"] = now
         repo.upsert_user(matched)
-        return {
-            "resetSent": True,
-            "email": matched["email"],
-            "demoResetCode": code,
-            "message": "Verification code issued. Enter code 482910 and your new password.",
-        }
 
-    expected_code = prefs.get("resetCode") or "482910"
-    if (body.resetCode or "").strip() != expected_code:
-        raise ApiError(400, "INVALID_RESET_CODE", "Invalid verification code.")
+        sent, detail = send_otp_email(
+            matched["email"],
+            code,
+            matched.get("displayName", "Learner"),
+            settings,
+        )
+        if not sent and not settings.allow_dev_auth:
+            raise ApiError(
+                503,
+                "EMAIL_DELIVERY_UNAVAILABLE",
+                f"Could not send password reset OTP email: {detail}",
+            )
+
+        response: dict[str, Any] = {
+            "resetSent": True,
+            "emailSent": sent,
+            "email": matched["email"],
+            "message": (
+                f"A 6-digit OTP was sent to {matched['email']}. Enter it below (valid for 10 minutes)."
+                if sent
+                else f"Email SMTP is not configured on the server ({detail}). Demo OTP: {code}"
+            ),
+        }
+        if not sent and settings.allow_dev_auth:
+            response["demoResetCode"] = code
+        return response
+
+    expected_code = str(prefs.get("resetCode") or "").strip()
+    expires_at = prefs.get("resetCodeExpiresAt")
+    if not expected_code or (body.resetCode or "").strip() != expected_code:
+        raise ApiError(400, "INVALID_RESET_CODE", "Invalid OTP verification code.")
+    if expires_at and str(expires_at) < now:
+        raise ApiError(400, "RESET_CODE_EXPIRED", "OTP verification code has expired. Request a new one.")
 
     prefs["passwordHash"] = _hash_password(body.newPassword)
     prefs.pop("resetCode", None)
+    prefs.pop("resetCodeExpiresAt", None)
     matched["preferences"] = prefs
     matched["updatedAt"] = now
     repo.upsert_user(matched)
@@ -355,6 +390,20 @@ def list_courses(
     return {"courses": visible}
 
 
+def _lesson_visible_to_user(lesson: dict[str, Any], user: AuthUser, user_batch_ids: set[str]) -> bool:
+    if user.role in ("teacher", "admin"):
+        return True
+    target_batch = lesson.get("targetBatchId")
+    target_students = lesson.get("targetStudentUids") or []
+    if not target_batch and not target_students:
+        return True
+    if user.uid in target_students:
+        return True
+    if target_batch and target_batch in user_batch_ids:
+        return True
+    return False
+
+
 @router.get("/courses/{course_id}/lessons", tags=["courses"])
 def list_course_lessons(
     course_id: str,
@@ -362,7 +411,12 @@ def list_course_lessons(
     repo: DatabaseRepository = Depends(get_repo),
 ) -> dict[str, Any]:
     assert_student_course_access(repo, user, course_id)
-    lessons = repo.list_lessons(course_id)
+    user_batch_ids = {b["batchId"] for b in repo.list_batches(member_uid=user.uid)}
+    lessons = [
+        ls
+        for ls in repo.list_lessons(course_id)
+        if _lesson_visible_to_user(ls, user, user_batch_ids)
+    ]
     events = repo.list_learning_events(uid=user.uid, limit=500)
     completed_lesson_ids = {
         e["lessonId"]
@@ -423,6 +477,9 @@ def get_lesson_detail(
     if not lesson:
         raise ApiError(404, "LESSON_NOT_FOUND", f"Lesson '{lesson_id}' not found.")
     assert_student_course_access(repo, user, lesson["courseId"])
+    user_batch_ids = {b["batchId"] for b in repo.list_batches(member_uid=user.uid)}
+    if not _lesson_visible_to_user(lesson, user, user_batch_ids):
+        raise ApiError(403, "FORBIDDEN", "This lesson is assigned to a specific batch or student group.")
     topic = repo.get_topic(lesson["topicId"])
     mastery = repo.get_mastery_record(user.uid, lesson["topicId"])
     questions = repo.list_questions(lesson_id=lesson_id)
@@ -891,6 +948,26 @@ def get_document_status(
     return doc
 
 
+@router.delete("/documents/{document_id}", tags=["documents"])
+def delete_my_document(
+    document_id: str,
+    user: AuthUser = Depends(get_current_user),
+    repo: DatabaseRepository = Depends(get_repo),
+) -> dict[str, Any]:
+    doc = repo.get_document(document_id)
+    if not doc:
+        raise ApiError(404, "DOCUMENT_NOT_FOUND", f"Document '{document_id}' not found.")
+    can_delete = (
+        user.role == "admin"
+        or doc["uid"] == user.uid
+        or (user.role == "teacher" and doc["courseId"] in user.assigned_course_ids)
+    )
+    if not can_delete:
+        raise ApiError(403, "DOCUMENT_DELETE_DENIED", "You can only delete your own uploaded notes.")
+    repo.delete_document(document_id)
+    return {"deleted": True, "documentId": document_id}
+
+
 @router.post("/ai/generate-quiz", tags=["ai-generator"])
 def generate_quiz_draft(
     body: GenerateQuizRequest,
@@ -1291,3 +1368,288 @@ def verify_class_trap_choice(
         trap_id=body.trapId,
         chosen_option=body.chosenOption,
     )
+
+
+# --- Professor Student Batches & Lesson Publishing ---
+def _format_batch(batch: dict[str, Any], users_by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    members = []
+    for uid in batch.get("memberUids", []):
+        u = users_by_id.get(uid)
+        members.append(
+            {
+                "uid": uid,
+                "displayName": u.get("displayName", uid) if u else uid,
+                "email": u.get("email", "") if u else "",
+            }
+        )
+    code = batch["inviteCode"]
+    return {
+        **batch,
+        "members": members,
+        "memberCount": len(members),
+        "inviteLink": f"adaptivelearning://join?code={code}",
+        "webInviteLink": f"https://learnmind-ai.app/join?code={code}",
+    }
+
+
+@router.get("/teacher/students", tags=["teacher"])
+def list_students_for_teacher(
+    _user: AuthUser = Depends(require_teacher_or_admin),
+    repo: DatabaseRepository = Depends(get_repo),
+) -> dict[str, Any]:
+    students = [
+        {
+            "uid": u["uid"],
+            "displayName": u.get("displayName", u["uid"]),
+            "email": u.get("email", ""),
+        }
+        for u in repo.list_users()
+        if u.get("role", "student") == "student"
+    ]
+    return {"students": students}
+
+
+@router.get("/batches", tags=["batches"])
+def list_user_batches(
+    user: AuthUser = Depends(get_current_user),
+    repo: DatabaseRepository = Depends(get_repo),
+) -> dict[str, Any]:
+    users_by_id = {u["uid"]: u for u in repo.list_users()}
+    if user.role in ("teacher", "admin"):
+        raw_batches = (
+            repo.list_batches()
+            if user.role == "admin"
+            else repo.list_batches(teacher_uid=user.uid)
+        )
+    else:
+        raw_batches = repo.list_batches(member_uid=user.uid)
+    return {"batches": [_format_batch(b, users_by_id) for b in raw_batches]}
+
+
+@router.post("/batches", tags=["batches"])
+def create_student_batch(
+    body: BatchCreateRequest,
+    user: AuthUser = Depends(require_teacher_or_admin),
+    repo: DatabaseRepository = Depends(get_repo),
+) -> dict[str, Any]:
+    target_course_id = (body.courseId or "").strip()
+    if not target_course_id:
+        if user.assigned_course_ids:
+            target_course_id = user.assigned_course_ids[0]
+        else:
+            courses = repo.list_courses()
+            target_course_id = courses[0]["courseId"] if courses else "course_networks"
+    elif repo.get_course(target_course_id) is None:
+        courses = repo.list_courses()
+        if courses:
+            target_course_id = courses[0]["courseId"]
+
+    now = _utc_now()
+    batch_id = f"batch_{uuid.uuid4().hex[:8]}"
+    invite_code = secrets.token_hex(4).upper()
+    clean_members = list(dict.fromkeys([uid for uid in body.studentUids if uid]))
+
+    for uid in clean_members:
+        repo.upsert_enrollment(
+            {
+                "enrollmentId": f"enr_{uid}_{target_course_id}",
+                "uid": uid,
+                "courseId": target_course_id,
+                "roleInCourse": "student",
+                "enrolledAt": now,
+            }
+        )
+
+    batch = repo.upsert_batch(
+        {
+            "batchId": batch_id,
+            "courseId": target_course_id,
+            "teacherUid": user.uid,
+            "name": body.name.strip(),
+            "inviteCode": invite_code,
+            "memberUids": clean_members,
+            "createdAt": now,
+        }
+    )
+    users_by_id = {u["uid"]: u for u in repo.list_users()}
+    return _format_batch(batch, users_by_id)
+
+
+@router.post("/batches/{batch_id}/members", tags=["batches"])
+def update_batch_members(
+    batch_id: str,
+    body: BatchMembersRequest,
+    user: AuthUser = Depends(require_teacher_or_admin),
+    repo: DatabaseRepository = Depends(get_repo),
+) -> dict[str, Any]:
+    batch = repo.get_batch(batch_id)
+    if not batch:
+        raise ApiError(404, "BATCH_NOT_FOUND", f"Batch '{batch_id}' not found.")
+    if user.role != "admin" and batch["teacherUid"] != user.uid:
+        raise ApiError(403, "FORBIDDEN", "You can only edit batches you created.")
+
+    users_list = repo.list_users()
+    users_by_id = {u["uid"]: u for u in users_list}
+    users_by_email = {u.get("email", "").lower(): u for u in users_list}
+
+    members = list(batch.get("memberUids", []))
+    add_uids = list(body.addUids)
+    for raw_email in body.addEmails:
+        found = users_by_email.get(raw_email.strip().lower())
+        if not found:
+            raise ApiError(404, "STUDENT_NOT_FOUND", f"No user found for email '{raw_email}'.")
+        add_uids.append(found["uid"])
+
+    now = _utc_now()
+    for uid in add_uids:
+        if uid not in users_by_id:
+            continue
+        if uid not in members:
+            members.append(uid)
+        repo.upsert_enrollment(
+            {
+                "enrollmentId": f"enr_{uid}_{batch['courseId']}",
+                "uid": uid,
+                "courseId": batch["courseId"],
+                "roleInCourse": "student",
+                "enrolledAt": now,
+            }
+        )
+
+    remove_set = set(body.removeUids)
+    members = [m for m in members if m not in remove_set]
+    updated = repo.upsert_batch({**batch, "memberUids": members})
+    return _format_batch(updated, users_by_id)
+
+
+@router.post("/batches/join", tags=["batches"])
+def join_batch_by_invite(
+    body: BatchJoinRequest,
+    user: AuthUser = Depends(get_current_user),
+    repo: DatabaseRepository = Depends(get_repo),
+) -> dict[str, Any]:
+    raw = body.inviteCodeOrUrl.strip()
+    if "code=" in raw:
+        raw = raw.split("code=", 1)[1].split("&", 1)[0]
+    code = raw.strip().upper()
+    batch = repo.get_batch_by_invite_code(code)
+    if not batch:
+        raise ApiError(404, "INVALID_INVITE_CODE", "No student batch found for that invite link or code.")
+
+    members = list(batch.get("memberUids", []))
+    if user.uid not in members:
+        members.append(user.uid)
+    now = _utc_now()
+    repo.upsert_enrollment(
+        {
+            "enrollmentId": f"enr_{user.uid}_{batch['courseId']}",
+            "uid": user.uid,
+            "courseId": batch["courseId"],
+            "roleInCourse": "student",
+            "enrolledAt": now,
+        }
+    )
+    updated = repo.upsert_batch({**batch, "memberUids": members})
+    users_by_id = {u["uid"]: u for u in repo.list_users()}
+    return {
+        "joined": True,
+        "batch": _format_batch(updated, users_by_id),
+        "message": f"Joined batch '{updated['name']}'!",
+    }
+
+
+@router.post("/teacher/lessons", tags=["teacher"])
+def publish_teacher_lesson(
+    body: TeacherLessonCreateRequest,
+    user: AuthUser = Depends(require_teacher_or_admin),
+    settings: Settings = Depends(get_settings),
+    repo: DatabaseRepository = Depends(get_repo),
+) -> dict[str, Any]:
+    assert_course_access_for_teacher(user, body.courseId)
+    course = repo.get_course(body.courseId)
+    if not course:
+        raise ApiError(404, "COURSE_NOT_FOUND", f"Course '{body.courseId}' not found.")
+
+    teacher_profile = repo.get_user(user.uid)
+    teacher_name = (teacher_profile or {}).get("displayName") or user.email
+
+    topic_id = (body.topicId or "").strip()
+    if (not topic_id or topic_id == "__new__") and body.newTopicTitle and body.newTopicTitle.strip():
+        existing_topics = repo.list_topics(body.courseId)
+        topic_id = f"topic_{uuid.uuid4().hex[:8]}"
+        repo.upsert_topic(
+            {
+                "topicId": topic_id,
+                "courseId": body.courseId,
+                "title": body.newTopicTitle.strip(),
+                "description": f"Instructor topic added by {teacher_name}",
+                "order": len(existing_topics) + 1,
+                "masteryThreshold": 0.70,
+                "estimatedMinutes": body.estimatedMinutes,
+                "bkt": {"prior": 0.25, "transit": 0.18, "guess": 0.20, "slip": 0.10},
+            }
+        )
+    elif topic_id:
+        topic = repo.get_topic(topic_id)
+        if not topic:
+            raise ApiError(404, "TOPIC_NOT_FOUND", f"Topic '{topic_id}' not found.")
+    else:
+        topics = repo.list_topics(body.courseId)
+        if not topics:
+            raise ApiError(400, "TOPIC_REQUIRED", "Select an existing topic or enter a new topic name.")
+        topic_id = topics[0]["topicId"]
+
+    content_md = body.contentMarkdown.strip()
+    attachment_name: str | None = None
+    if body.fileBase64 and body.filename:
+        try:
+            raw_bytes = base64.b64decode(body.fileBase64)
+        except Exception as exc:
+            raise ApiError(400, "INVALID_FILE", f"Could not decode attached file: {exc}")
+        ext = validate_upload(
+            body.filename,
+            body.mimeType or "application/octet-stream",
+            raw_bytes,
+            settings.max_upload_bytes,
+        )
+        pages = extract_pages_from_bytes(
+            ext,
+            raw_bytes,
+            filename=body.filename,
+            mime_type=body.mimeType or "application/octet-stream",
+        )
+        extracted_text = "\n\n".join(
+            f"### {p['pageOrSlide']}\n{p['text']}" for p in pages if p.get("text")
+        )
+        attachment_name = body.filename
+        if extracted_text:
+            content_md = f"{content_md}\n\n{extracted_text}".strip() if content_md else extracted_text
+
+    if not content_md:
+        content_md = body.description.strip() or f"Study material for {body.title.strip()}."
+
+    existing_lessons = repo.list_lessons(body.courseId)
+    lesson_id = f"lesson_{uuid.uuid4().hex[:8]}"
+    lesson_record = repo.upsert_lesson(
+        {
+            "lessonId": lesson_id,
+            "courseId": body.courseId,
+            "topicId": topic_id,
+            "title": body.title.strip(),
+            "description": body.description.strip() or f"Published by {teacher_name}",
+            "difficulty": body.difficulty,
+            "subject": course.get("subject", course.get("title", "General")),
+            "estimatedMinutes": body.estimatedMinutes,
+            "order": len(existing_lessons) + 1,
+            "contentMarkdown": content_md,
+            "checkpoints": [c.strip() for c in body.checkpoints if c.strip()],
+            "isAIGenerated": False,
+            "isSampleData": False,
+            "targetBatchId": body.targetBatchId or None,
+            "targetStudentUids": [uid for uid in body.targetStudentUids if uid],
+            "attachmentFilename": attachment_name,
+            "createdByUid": user.uid,
+        }
+    )
+
+    return {"published": True, "lesson": lesson_record}

@@ -3,34 +3,35 @@ import { Tabs } from "expo-router";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { AppPalette } from "../../constants/theme";
+import { useThemeMode } from "../../context/ThemeContext";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { palette, isDark } = useThemeMode();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         animation: "shift",
-        tabBarActiveTintColor: AppPalette.primary,
-        tabBarInactiveTintColor: "#64748B",
+        tabBarActiveTintColor: palette.primary,
+        tabBarInactiveTintColor: palette.textMuted,
         tabBarStyle: {
-          backgroundColor: "#FFFFFF",
+          backgroundColor: palette.surface,
           borderTopWidth: 1,
-          borderTopColor: "#DCE5F3",
+          borderTopColor: palette.border,
           height: 62 + insets.bottom,
           paddingBottom: insets.bottom + 8,
           paddingTop: 8,
           ...Platform.select({
             ios: {
-              shadowColor: "#0F172A",
+              shadowColor: "#000000",
               shadowOffset: { width: 0, height: -4 },
-              shadowOpacity: 0.06,
+              shadowOpacity: isDark ? 0.35 : 0.06,
               shadowRadius: 12,
             },
             android: { elevation: 10 },
-            default: { boxShadow: "0 -4px 16px rgba(15, 23, 42, 0.06)" },
+            default: { boxShadow: "0 -4px 16px rgba(15, 23, 42, 0.08)" },
           }),
         },
         tabBarLabelStyle: {

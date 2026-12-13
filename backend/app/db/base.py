@@ -148,6 +148,9 @@ class DatabaseRepository(ABC):
     def upsert_document(self, doc: dict[str, Any]) -> dict[str, Any]: ...
 
     @abstractmethod
+    def delete_document(self, document_id: str) -> bool: ...
+
+    @abstractmethod
     def list_document_chunks(
         self, document_id: str | None = None, course_id: str | None = None
     ) -> list[dict[str, Any]]: ...
@@ -175,6 +178,21 @@ class DatabaseRepository(ABC):
 
     @abstractmethod
     def insert_audit_log(self, log: dict[str, Any]) -> dict[str, Any]: ...
+
+    # Batches / Student Groups
+    @abstractmethod
+    def list_batches(
+        self, teacher_uid: str | None = None, member_uid: str | None = None
+    ) -> list[dict[str, Any]]: ...
+
+    @abstractmethod
+    def get_batch(self, batch_id: str) -> dict[str, Any] | None: ...
+
+    @abstractmethod
+    def get_batch_by_invite_code(self, invite_code: str) -> dict[str, Any] | None: ...
+
+    @abstractmethod
+    def upsert_batch(self, batch: dict[str, Any]) -> dict[str, Any]: ...
 
     # Privacy Export & Deletion (FR-21)
     @abstractmethod

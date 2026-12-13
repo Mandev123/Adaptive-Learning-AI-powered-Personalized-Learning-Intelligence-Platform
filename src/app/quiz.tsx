@@ -18,6 +18,7 @@ import {
 } from "../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
+import { useThemeMode } from "../context/ThemeContext";
 import { apiClient } from "../services/apiClient";
 import { createIdempotencyKey } from "../services/offlineQueue";
 import type {
@@ -78,6 +79,7 @@ const FALLBACK_QUESTIONS: FallbackQ[] = [
 export default function QuizScreen() {
   const router = useRouter();
   const { user, backendOnline } = useAuth();
+  const { palette, isDark } = useThemeMode();
 
   const {
     assessmentId,
@@ -377,17 +379,17 @@ export default function QuizScreen() {
   }
 
   return (
-    <View style={styles.screen}>
-      <AuroraDecor />
+    <View style={[styles.screen, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => router.back()} style={styles.backLink}>
-          <Ionicons name="arrow-back" size={18} color={AppPalette.primary} />
-          <Text style={styles.backLinkText}>Back</Text>
+          <Ionicons name="arrow-back" size={18} color={palette.primary} />
+          <Text style={[styles.backLinkText, { color: palette.primary }]}>Back</Text>
         </Pressable>
 
         {/* Graphical Hero Banner */}
         <FadeSlideIn delay={0}>
-          <View style={styles.heroCard}>
+          <View style={[styles.heroCard, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
             <View style={styles.heroTop}>
               <View style={styles.heroBadge}>
@@ -405,7 +407,7 @@ export default function QuizScreen() {
 
             <Text style={styles.heading}>{title ?? "Topic Quiz"}</Text>
             <Text style={styles.subtitle}>
-              Select the best option for each question to update your mastery profile.
+              Choose the best answer for each question.
             </Text>
 
             {questions.length > 0 && !result && (

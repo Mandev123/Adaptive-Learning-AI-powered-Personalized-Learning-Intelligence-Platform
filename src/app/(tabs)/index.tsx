@@ -19,6 +19,7 @@ import {
 import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { getLessons, type Lesson } from "../../config/lessonService";
 import { useAuth } from "../../context/AuthContext";
+import { useThemeMode } from "../../context/ThemeContext";
 import { apiClient } from "../../services/apiClient";
 import { enqueueLearningEvent } from "../../services/offlineQueue";
 import type { Recommendation, StudentTwin } from "../../types/domain";
@@ -45,6 +46,7 @@ const FALLBACK_RECOMMENDATION: Recommendation = {
 export default function HomeScreen() {
   const router = useRouter();
   const { user, backendOnline, queuedEventsCount, refreshSession } = useAuth();
+  const { palette, isDark } = useThemeMode();
 
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [twin, setTwin] = useState<StudentTwin | null>(null);
@@ -126,24 +128,29 @@ export default function HomeScreen() {
       : 0;
 
   return (
-    <View style={styles.screen}>
-      <AuroraDecor />
+    <View style={[styles.screen, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
         {/* Midnight Sapphire Hero Header */}
         <FadeSlideIn delay={0}>
-          <View style={styles.heroBanner}>
+          <View style={[styles.heroBanner, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
             <View style={styles.headerTopRow}>
               <View style={{ flex: 1 }}>
                 <View style={styles.eyebrowPill}>
                   <Text style={styles.eyebrow}>LEARNMIND AI</Text>
                 </View>
-                <Text style={styles.greeting}>Hi, {user.displayName.split(" ")[0]}</Text>
+                <Text style={styles.greeting}>
+                  Hi,{" "}
+                  {user.displayName.startsWith("Prof.")
+                    ? user.displayName.split(" ").slice(0, 2).join(" ")
+                    : user.displayName.split(" ")[0]}
+                </Text>
                 <Text style={styles.subtitle}>
-                  Adaptive learning pace tailored to your Digital Twin
+                  Your personalized study space
                 </Text>
               </View>
 
@@ -190,19 +197,28 @@ export default function HomeScreen() {
 
         {/* Explainable Adaptive Recommendation */}
         <FadeSlideIn delay={70}>
-          <View style={styles.recCard}>
-            <View style={styles.recAccentStrip} />
+          <View
+            style={[
+              styles.recCard,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
+            <View style={[styles.recAccentStrip, { backgroundColor: palette.primary }]} />
             <View style={styles.recTopRow}>
-              <Text style={styles.cardLabel}>RECOMMENDED NEXT ACTIVITY</Text>
-              <View style={styles.recBadge}>
-                <Text style={styles.recBadgeText}>
+              <Text style={[styles.cardLabel, { color: palette.textMuted }]}>
+                NEXT FOR YOU
+              </Text>
+              <View style={[styles.recBadge, { backgroundColor: palette.surfaceTintIndigo }]}>
+                <Text style={[styles.recBadgeText, { color: palette.primary }]}>
                   {recommendation.type.replace("_", " ").toUpperCase()}
                 </Text>
               </View>
             </View>
 
-            <Text style={styles.recTitle}>{recommendation.title}</Text>
-            <Text style={styles.recReason}>{recommendation.reason}</Text>
+            <Text style={[styles.recTitle, { color: palette.text }]}>{recommendation.title}</Text>
+            <Text style={[styles.recReason, { color: palette.textSecondary }]}>
+              {recommendation.reason}
+            </Text>
 
             <View style={styles.signalRow}>
               <Text style={styles.signalChip}>
@@ -253,39 +269,56 @@ export default function HomeScreen() {
 
         {/* Digital Twin Summary */}
         <FadeSlideIn delay={130}>
-          <ScalePressable style={styles.progressCard} onPress={() => router.push("/twin")}>
+          <ScalePressable
+            style={[
+              styles.progressCard,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+            onPress={() => router.push("/twin")}
+          >
             <View style={styles.progressHeader}>
               <View>
-                <Text style={styles.cardLabel}>DIGITAL TWIN ESTIMATE</Text>
-                <Text style={styles.progressNumber}>{overallPercent}%</Text>
-                <Text style={styles.progressDescription}>
+                <Text style={[styles.cardLabel, { color: palette.textMuted }]}>
+                  OVERALL PROGRESS
+                </Text>
+                <Text style={[styles.progressNumber, { color: palette.primary }]}>
+                  {overallPercent}%
+                </Text>
+                <Text style={[styles.progressDescription, { color: palette.textMuted }]}>
                   {twin
                     ? `${twin.topicsTracked} topics tracked`
-                    : "Starter estimate · Take a quiz to personalize"}
+                    : "Take a quiz to personalize"}
                 </Text>
               </View>
-              <View style={styles.progressIcon}>
-                <Ionicons name="analytics" size={28} color={AppPalette.primary} />
+              <View
+                style={[
+                  styles.progressIcon,
+                  { backgroundColor: palette.surfaceTintBlue, borderColor: palette.border },
+                ]}
+              >
+                <Ionicons name="analytics" size={28} color={palette.primary} />
               </View>
             </View>
 
             <AnimatedProgressBar
               percent={overallPercent}
               height={10}
-              trackColor="#E2E8F0"
-              fillColor={AppPalette.primary}
+              trackColor={palette.border}
+              fillColor={palette.primary}
               style={{ marginTop: 14 }}
             />
 
             <View style={styles.statsRow}>
               <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{dueCount}</Text>
-                <Text style={styles.statLabel}>Due reviews</Text>
+                <Text style={[styles.statNumber, { color: palette.text }]}>{dueCount}</Text>
+                <Text style={[styles.statLabel, { color: palette.textMuted }]}>Due reviews</Text>
               </View>
-              <View style={styles.statDivider} />
+              <View style={[styles.statDivider, { backgroundColor: palette.border }]} />
               <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{lessons.length}</Text>
-                <Text style={styles.statLabel}>Available lessons</Text>
+                <Text style={[styles.statNumber, { color: palette.text }]}>{lessons.length}</Text>
+                <Text style={[styles.statLabel, { color: palette.textMuted }]}>
+                  Available lessons
+                </Text>
               </View>
             </View>
           </ScalePressable>
@@ -294,10 +327,10 @@ export default function HomeScreen() {
         {/* Quick Flashcards & Branching Simulator Cards */}
         <FadeSlideIn delay={180}>
           <ScalePressable
-            style={styles.flashcardCard}
+            style={[styles.flashcardCard, { backgroundColor: palette.navy }]}
             onPress={() => router.push("/flashcards")}
           >
-            <View style={styles.flashcardIcon}>
+            <View style={[styles.flashcardIcon, { backgroundColor: palette.primary }]}>
               <Ionicons name="layers" size={25} color="#FFFFFF" />
             </View>
             <View style={{ flex: 1 }}>
@@ -310,27 +343,34 @@ export default function HomeScreen() {
           </ScalePressable>
 
           <ScalePressable
-            style={styles.simLaunchCard}
+            style={[
+              styles.simLaunchCard,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
             onPress={() => router.push("/simulate")}
           >
-            <View style={styles.simLaunchIcon}>
-              <Ionicons name="git-branch" size={24} color="#7C3AED" />
+            <View style={[styles.simLaunchIcon, { backgroundColor: palette.surfaceTintPurple }]}>
+              <Ionicons name="git-branch" size={24} color={palette.purple} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.simLaunchTitle}>Branching Topic Simulator</Text>
-              <Text style={styles.simLaunchDescription}>
-                Explore subject topic trees &amp; test what-if progress across 5 subjects.
+              <Text style={[styles.simLaunchTitle, { color: palette.text }]}>
+                Study Path Simulator
+              </Text>
+              <Text style={[styles.simLaunchDescription, { color: palette.textSecondary }]}>
+                Preview what unlocks next as you master topics.
               </Text>
             </View>
-            <Ionicons name="arrow-forward-circle" size={26} color="#7C3AED" />
+            <Ionicons name="arrow-forward-circle" size={26} color={palette.purple} />
           </ScalePressable>
         </FadeSlideIn>
 
         {/* Continue Learning */}
         <FadeSlideIn delay={230}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Continue Learning</Text>
-            <Text style={styles.sectionSubtitle}>Lessons with stable IDs and topic quizzes</Text>
+            <Text style={[styles.sectionTitle, { color: palette.text }]}>Continue Learning</Text>
+            <Text style={[styles.sectionSubtitle, { color: palette.textMuted }]}>
+              Pick up where you left off
+            </Text>
           </View>
 
           {loading ? (

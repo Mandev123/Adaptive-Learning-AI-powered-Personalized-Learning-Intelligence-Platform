@@ -1,13 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRootNavigationState, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { AppPalette } from "../constants/theme";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { ThemeProvider, useThemeMode } from "../context/ThemeContext";
 
 function RootNavigator() {
   const { isAuthenticated, loading } = useAuth();
+  const { palette, isDark } = useThemeMode();
   const segments = useSegments();
   const router = useRouter();
   const rootNavigationState = useRootNavigationState();
@@ -23,13 +26,13 @@ function RootNavigator() {
   }, [isAuthenticated, loading, rootNavigationState?.key, router, segments]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: AppPalette.bg }}>
+    <View style={{ flex: 1, backgroundColor: palette.bg }}>
+      <StatusBar style={isDark ? "light" : "dark"} />
       <Stack
         screenOptions={{
           headerShown: false,
           animation: "slide_from_right",
-          animationDuration: 260,
-          contentStyle: { backgroundColor: AppPalette.bg },
+          contentStyle: { backgroundColor: palette.bg },
         }}
       >
         <Stack.Screen name="login" options={{ animation: "fade" }} />
@@ -86,8 +89,10 @@ const styles = StyleSheet.create({
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

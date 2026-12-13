@@ -18,6 +18,7 @@ import {
 } from "../../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
+import { useThemeMode } from "../../context/ThemeContext";
 import { apiClient } from "../../services/apiClient";
 import type {
   MasteryRecord,
@@ -143,6 +144,7 @@ function getCalibrationSummary(twin: StudentTwin | null) {
 export default function DigitalTwinScreen() {
   const router = useRouter();
   const { user, backendOnline } = useAuth();
+  const { palette, isDark } = useThemeMode();
   const [twin, setTwin] = useState<StudentTwin | null>(null);
   const [topics, setTopics] = useState<MasteryRecord[]>([]);
   const [analytics, setAnalytics] = useState<StudentAnalytics | null>(null);
@@ -233,16 +235,16 @@ export default function DigitalTwinScreen() {
   const calibration = getCalibrationSummary(twin);
 
   return (
-    <View style={styles.screen}>
-      <AuroraDecor />
+    <View style={[styles.screen, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <FadeSlideIn delay={0}>
-          <View style={styles.topHeroBanner}>
+          <View style={[styles.topHeroBanner, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
-            <Text style={styles.topEyebrow}>COGNITIVE DIGITAL TWIN</Text>
+            <Text style={styles.topEyebrow}>LEARNING PROGRESS</Text>
             <Text style={styles.heading}>My Digital Twin</Text>
             <Text style={styles.sub}>
-              {user.displayName}&apos;s live learning profile — what you know well, what to practice next, and how ready you are.
+              {user.displayName}&apos;s strengths, focus areas, and readiness.
             </Text>
           </View>
         </FadeSlideIn>
@@ -256,12 +258,19 @@ export default function DigitalTwinScreen() {
           <>
             {/* Overall Readiness & Plain-English Summary */}
             <FadeSlideIn delay={70}>
-              <View style={styles.heroCard}>
+              <View
+                style={[
+                  styles.heroCard,
+                  { backgroundColor: palette.surface, borderColor: palette.border },
+                ]}
+              >
                 <View style={styles.heroTop}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.kicker}>OVERALL READINESS</Text>
+                    <Text style={[styles.kicker, { color: palette.primary }]}>
+                      OVERALL READINESS
+                    </Text>
                     <View style={styles.scoreRow}>
-                      <Text style={styles.bigMetric}>{overallPct}%</Text>
+                      <Text style={[styles.bigMetric, { color: palette.text }]}>{overallPct}%</Text>
                       <View style={[styles.readinessBadge, { backgroundColor: readiness.bg }]}>
                         <Text style={[styles.readinessText, { color: readiness.color }]}>
                           {readiness.label}
@@ -280,12 +289,12 @@ export default function DigitalTwinScreen() {
                   style={{ marginTop: 12 }}
                 />
 
-            <Text style={styles.plainSummary}>
+            <Text style={[styles.plainSummary, { color: palette.textSecondary }]}>
               {usingStarterPreview
-                ? `Starter preview shown until you finish your first quiz. Focus first on ${weakestTopic.title} (${Math.round(weakestTopic.mastery * 100)}%) to reach the 70% mastery goal.`
+                ? `Starter view · Practice ${weakestTopic.title} (${Math.round(weakestTopic.mastery * 100)}%) first to personalize your progress.`
                 : focusAreas.length > 0
-                  ? `You are strong in ${strengths.length} topic(s). Reviewing ${weakestTopic.title} (${Math.round(weakestTopic.mastery * 100)}%) will give you the fastest boost.`
-                  : `Great work! Every tracked topic is currently at or above your 70% mastery target.`}
+                  ? `Strong in ${strengths.length} topic(s). Reviewing ${weakestTopic.title} (${Math.round(weakestTopic.mastery * 100)}%) gives the fastest boost.`
+                  : `Great work! All tracked topics are at or above your 70% goal.`}
             </Text>
 
             <View style={styles.statGrid}>
@@ -333,10 +342,15 @@ export default function DigitalTwinScreen() {
 
           {/* What to Focus On Next */}
           <FadeSlideIn delay={140}>
-          <View style={styles.card}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
             <View style={styles.sectionHeader}>
               <Ionicons name="alert-circle-outline" size={18} color="#D97706" />
-              <Text style={styles.sectionTitle}>Focus Areas (Goal: 70%+)</Text>
+              <Text style={[styles.sectionTitle, { color: palette.text }]}>Focus Areas</Text>
             </View>
             {focusAreas.length === 0 ? (
               <Text style={styles.emptyGood}>
@@ -372,10 +386,15 @@ export default function DigitalTwinScreen() {
           </View>
 
           {/* Your Strengths */}
-          <View style={styles.card}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
             <View style={styles.sectionHeader}>
               <Ionicons name="checkmark-circle-outline" size={18} color="#059669" />
-              <Text style={styles.sectionTitle}>Your Strengths</Text>
+              <Text style={[styles.sectionTitle, { color: palette.text }]}>Your Strengths</Text>
             </View>
             {strengths.length === 0 ? (
               <Text style={styles.mutedText}>
@@ -396,13 +415,18 @@ export default function DigitalTwinScreen() {
           </View>
 
           {/* Topic-by-Topic Progress */}
-          <View style={styles.card}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
             <View style={styles.sectionHeaderBetween}>
-              <Text style={styles.kicker}>
-                {usingStarterPreview ? "STARTER TOPIC SNAPSHOT" : "TOPIC-BY-TOPIC PROGRESS"}
+              <Text style={[styles.kicker, { color: palette.primary }]}>
+                TOPIC PROGRESS
               </Text>
-              <Text style={styles.legendText}>
-                {usingStarterPreview ? "Sample baseline" : `${displayTopics.length} tracked`}
+              <Text style={[styles.legendText, { color: palette.textMuted }]}>
+                {displayTopics.length} topics
               </Text>
             </View>
 

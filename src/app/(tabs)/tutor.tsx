@@ -16,6 +16,7 @@ import {
 import { AuroraDecor, FadeSlideIn } from "../../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
+import { useThemeMode } from "../../context/ThemeContext";
 import { apiClient } from "../../services/apiClient";
 import type {
   AIGeneration,
@@ -55,6 +56,7 @@ const TOPIC_OPTIONS = [
 export default function TutorScreen() {
   const router = useRouter();
   const { backendOnline, user, refreshSession } = useAuth();
+  const { palette, isDark } = useThemeMode();
   const firstName = user.displayName.split(" ")[0] || "Mandev";
 
   const [courseId, setCourseId] = useState("course_networks");
@@ -83,6 +85,7 @@ export default function TutorScreen() {
   const [noteStatus, setNoteStatus] = useState("");
   const [noteIsError, setNoteIsError] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
   const [creatingQuiz, setCreatingQuiz] = useState(false);
   const [generatedDraft, setGeneratedDraft] = useState<AIGeneration | null>(null);
   const [checkingGaps, setCheckingGaps] = useState(false);
@@ -478,6 +481,36 @@ export default function TutorScreen() {
     }
   }
 
+  async function deleteDocument(doc: StoredDocument) {
+    if (deletingDocId) return;
+    setDeletingDocId(doc.documentId);
+    setNoteStatus("");
+    try {
+      if (backendOnline) {
+        await apiClient.request<{ deleted: boolean }>(
+          `/api/v1/documents/${doc.documentId}`,
+          { method: "DELETE" }
+        );
+      }
+      const nextDocs = documents.filter((d) => d.documentId !== doc.documentId);
+      setDocuments(nextDocs);
+      if (selectedDocId === doc.documentId) {
+        setSelectedDocId(nextDocs[0]?.documentId ?? null);
+        setSyllabusGaps(null);
+      }
+      if (attachedChatDoc?.documentId === doc.documentId) {
+        setAttachedChatDoc(null);
+      }
+      setNoteIsError(false);
+      setNoteStatus(`Deleted "${doc.filename}".`);
+    } catch (err) {
+      setNoteIsError(true);
+      setNoteStatus(err instanceof Error ? err.message : "Could not delete note.");
+    } finally {
+      setDeletingDocId(null);
+    }
+  }
+
   function launchGeneratedQuiz() {
     if (!generatedDraft) return;
     const chosenDoc = documents.find((d) => d.documentId === generatedDraft.documentId);
@@ -524,26 +557,31 @@ export default function TutorScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <AuroraDecor />
+    <View style={[styles.container, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Hero Banner */}
         <FadeSlideIn delay={0}>
-          <View style={styles.heroBanner}>
+          <View style={[styles.heroBanner, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
             <View style={{ flex: 1 }}>
-              <Text style={styles.heroEyebrow}>AI TUTOR &amp; ASSISTANT</Text>
-              <Text style={styles.heading}>Hello, {user.displayName}</Text>
+              <Text style={styles.heroEyebrow}>AI TUTOR</Text>
+              <Text style={styles.heading}>Hi, {firstName}</Text>
               <Text style={styles.subtitle}>
-                Ask any study question or create a custom quiz from a prompt or uploaded notes.
+                Ask study questions, attach notes, or generate a custom quiz.
               </Text>
             </View>
           </View>
         </FadeSlideIn>
 
       {/* Topic & Explanation Level */}
-      <View style={styles.controlsCard}>
-        <Text style={styles.label}>ACTIVE SUBJECT CONTEXT</Text>
+      <View
+        style={[
+          styles.controlsCard,
+          { backgroundColor: palette.surface, borderColor: palette.border },
+        ]}
+      >
+        <Text style={[styles.label, { color: palette.textMuted }]}>ACTIVE SUBJECT CONTEXT</Text>
         <View style={styles.chipRow}>
           {TOPIC_OPTIONS.map((item) => {
             const active = topicId === item.t;
@@ -581,8 +619,13 @@ export default function TutorScreen() {
       </View>
 
       {/* Real-Time Chat */}
-      <View style={styles.chatBox}>
-        <Text style={styles.label}>ASK AI ASSISTANT</Text>
+      <View
+        style={[
+          styles.chatBox,
+          { backgroundColor: palette.surface, borderColor: palette.border },
+        ]}
+      >
+        <Text style={[styles.label, { color: palette.textMuted }]}>ASK AI ASSISTANT</Text>
         {messages.map((m) => (
           <View
             key={m.id}
@@ -669,7 +712,12 @@ export default function TutorScreen() {
         )}
 
         <View style={styles.inputRow}>
-          <View style={styles.inputWrap}>
+          <View
+            style={[
+              styles.inputWrap,
+              { backgroundColor: palette.surfaceSoft, borderColor: palette.borderStrong },
+            ]}
+          >
             <Pressable
               style={styles.attachIconBtn}
               disabled={attachingChatFile}
@@ -677,13 +725,13 @@ export default function TutorScreen() {
               accessibilityLabel="Attach file"
             >
               {attachingChatFile ? (
-                <ActivityIndicator size="small" color="#4F46E5" />
+                <ActivityIndicator size="small" color={palette.primary} />
               ) : (
-                <Ionicons name="attach" size={19} color="#4F46E5" />
+                <Ionicons name="attach" size={19} color={palette.primary} />
               )}
             </Pressable>
             <TextInput
-              style={styles.inputInner}
+              style={[styles.inputInner, { color: palette.text }]}
               value={question}
               onChangeText={setQuestion}
               placeholder={
@@ -691,7 +739,7 @@ export default function TutorScreen() {
                   ? `Ask about ${attachedChatDoc.filename}...`
                   : "Ask AI Assistant anything..."
               }
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={palette.textMuted}
             />
           </View>
           <Pressable style={styles.sendBtn} onPress={() => void askTutor()}>
@@ -701,22 +749,35 @@ export default function TutorScreen() {
       </View>
 
       {/* Easy Quiz Maker (By Prompt OR From Uploaded Notes) */}
-      <View style={styles.controlsCard}>
+      <View
+        style={[
+          styles.controlsCard,
+          { backgroundColor: palette.surface, borderColor: palette.border },
+        ]}
+      >
         <View style={styles.quizGenHeader}>
-          <Text style={styles.quizGenTitle}>Easy Quiz Maker</Text>
+          <Text style={[styles.quizGenTitle, { color: palette.text }]}>Quick Quiz Maker</Text>
         </View>
-        <Text style={styles.quizGenSub}>
-          Create a custom quiz instantly by typing a prompt or choosing an uploaded file.
+        <Text style={[styles.quizGenSub, { color: palette.textMuted }]}>
+          Create practice questions from a prompt or your uploaded notes.
         </Text>
 
         {/* Option 1: Make Quiz with Prompt */}
-        <Text style={styles.label}>CREATE QUIZ WITH A PROMPT</Text>
+        <Text style={[styles.label, { color: palette.primary }]}>FROM A TOPIC OR PROMPT</Text>
         <TextInput
-          style={[styles.textField, { marginBottom: 8 }]}
+          style={[
+            styles.textField,
+            {
+              marginBottom: 8,
+              backgroundColor: palette.surfaceSoft,
+              borderColor: palette.borderStrong,
+              color: palette.text,
+            },
+          ]}
           value={quizPrompt}
           onChangeText={setQuizPrompt}
-          placeholder="e.g., Quiz me on TCP Congestion Control and CIDR Subnetting"
-          placeholderTextColor="#94A3B8"
+          placeholder="e.g., Quiz me on TCP Congestion Control"
+          placeholderTextColor={palette.textMuted}
         />
         <Pressable
           style={[styles.promptQuizBtn, creatingQuiz && { opacity: 0.7 }]}
@@ -730,17 +791,24 @@ export default function TutorScreen() {
         </Pressable>
 
         {/* Option 2: Upload Any File & Select from Database */}
-        <Text style={[styles.label, { marginTop: 18 }]}>OR UPLOAD ANY FILE TO DATABASE</Text>
+        <Text style={[styles.label, { marginTop: 18, color: palette.primary }]}>
+          UPLOAD NOTES
+        </Text>
         <Pressable
-          style={[styles.fileUploadBtn, uploadingFile && { opacity: 0.7 }]}
+          style={[
+            styles.fileUploadBtn,
+            {
+              backgroundColor: palette.surfaceTintIndigo,
+              borderColor: palette.primary,
+            },
+            uploadingFile && { opacity: 0.7 },
+          ]}
           disabled={uploadingFile}
           onPress={() => void pickAndUploadDocument()}
         >
-          <Ionicons name="cloud-upload-outline" size={20} color="#4F46E5" />
-          <Text style={styles.fileUploadText}>
-            {uploadingFile
-              ? "Uploading to Database..."
-              : "Upload Any File (PDF, Docs, Images, Code, Notes)"}
+          <Ionicons name="cloud-upload-outline" size={20} color={palette.primary} />
+          <Text style={[styles.fileUploadText, { color: palette.primary }]}>
+            {uploadingFile ? "Uploading..." : "Upload File (PDF, Docs, Images, Notes)"}
           </Text>
         </Pressable>
 
@@ -764,35 +832,68 @@ export default function TutorScreen() {
 
         {documents.length > 0 && (
           <>
-            <Text style={[styles.label, { marginTop: 14 }]}>
-              SAVED NOTES IN DATABASE ({documents.length}) · TAP TO SELECT
+            <Text style={[styles.label, { marginTop: 14, color: palette.primary }]}>
+              UPLOADED NOTES ({documents.length})
             </Text>
             <View style={styles.docList}>
               {documents.map((doc) => {
                 const isSelected = doc.documentId === selectedDocId;
+                const isDeleting = deletingDocId === doc.documentId;
                 return (
-                  <Pressable
+                  <View
                     key={doc.documentId}
-                    style={[styles.docItem, isSelected && styles.docItemActive]}
-                    onPress={() => setSelectedDocId(doc.documentId)}
+                    style={[
+                      styles.docItem,
+                      {
+                        backgroundColor: isSelected
+                          ? palette.surfaceTintIndigo
+                          : palette.surfaceSoft,
+                        borderColor: isSelected ? palette.primary : palette.border,
+                      },
+                    ]}
                   >
-                    <Ionicons
-                      name={isSelected ? "checkmark-circle" : "document-text-outline"}
-                      size={18}
-                      color={isSelected ? "#4F46E5" : "#64748B"}
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        style={[styles.docTitle, isSelected && { color: "#312E81" }]}
-                        numberOfLines={1}
-                      >
-                        {doc.filename}
-                      </Text>
-                      <Text style={styles.docMeta}>
-                        {doc.pageCount} page(s) · {doc.chunkCount} sections
-                      </Text>
-                    </View>
-                  </Pressable>
+                    <Pressable
+                      style={styles.docSelectArea}
+                      onPress={() => setSelectedDocId(doc.documentId)}
+                    >
+                      <Ionicons
+                        name={isSelected ? "checkmark-circle" : "document-text-outline"}
+                        size={18}
+                        color={isSelected ? palette.primary : palette.textMuted}
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={[
+                            styles.docTitle,
+                            { color: isSelected ? palette.primary : palette.text },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {doc.filename}
+                        </Text>
+                        <Text style={[styles.docMeta, { color: palette.textMuted }]}>
+                          {doc.pageCount} page{doc.pageCount === 1 ? "" : "s"}
+                        </Text>
+                      </View>
+                    </Pressable>
+
+                    <Pressable
+                      style={[
+                        styles.deleteDocBtn,
+                        { backgroundColor: isDark ? "#3F1D26" : "#FEE2E2" },
+                      ]}
+                      disabled={isDeleting}
+                      onPress={() => void deleteDocument(doc)}
+                      accessibilityLabel={`Delete ${doc.filename}`}
+                      hitSlop={8}
+                    >
+                      {isDeleting ? (
+                        <ActivityIndicator size="small" color="#DC2626" />
+                      ) : (
+                        <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                      )}
+                    </Pressable>
+                  </View>
                 );
               })}
             </View>
@@ -881,10 +982,15 @@ export default function TutorScreen() {
         )}
       </View>
 
-      {/* Anonymized "Spot the Class Trap" Misconception Challenges */}
+      {/* Quick Concept Check */}
       {classTraps.length > 0 && (
-        <View style={styles.controlsCard}>
-          <Text style={styles.label}>SPOT THE CLASS TRAP (ANONYMIZED PEER MISTAKES)</Text>
+        <View
+          style={[
+            styles.controlsCard,
+            { backgroundColor: palette.surface, borderColor: palette.border },
+          ]}
+        >
+          <Text style={[styles.label, { color: palette.primary }]}>QUICK CONCEPT CHECK</Text>
           {classTraps.slice(0, 1).map((trap) => {
             const chosen = trapChoice[trap.trapId];
             const fb = trapFeedback[trap.trapId];
@@ -1100,12 +1206,27 @@ const styles = StyleSheet.create({
   docItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
     backgroundColor: "#F8FAFC",
     borderWidth: 1,
     borderColor: "#E2E8F0",
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingLeft: 12,
+    paddingRight: 10,
+  },
+  docSelectArea: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  deleteDocBtn: {
+    width: 34,
+    height: 34,
     borderRadius: 10,
-    padding: 10,
+    justifyContent: "center",
+    alignItems: "center",
   },
   docItemActive: {
     backgroundColor: "#EEF2FF",

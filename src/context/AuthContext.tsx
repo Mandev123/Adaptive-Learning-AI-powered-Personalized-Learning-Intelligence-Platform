@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { apiClient, DEFAULT_BASE_URL } from "../services/apiClient";
+import { apiClient, ApiClientError, DEFAULT_BASE_URL } from "../services/apiClient";
 import { flushOfflineEvents, getQueuedEvents } from "../services/offlineQueue";
 import type { UserProfile } from "../types/domain";
 
@@ -102,7 +102,9 @@ interface AuthContextValue {
     password: string,
     role: "student" | "teacher"
   ) => Promise<void>;
-  requestPasswordReset: (email: string) => Promise<{ demoResetCode?: string; message: string }>;
+  requestPasswordReset: (
+    email: string
+  ) => Promise<{ demoResetCode?: string; emailSent?: boolean; message: string }>;
   confirmPasswordReset: (email: string, resetCode: string, newPassword: string) => Promise<string>;
   signOut: () => Promise<void>;
   setApiBaseUrl: (url: string) => Promise<void>;
@@ -121,14 +123,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const authenticateUid = useCallback(async (uid: string) => {
     const candidates = Array.from(
-      new Set([apiClient.getBaseUrl(), DEFAULT_BASE_URL, "http://localhost:8000"])
-    );
+      new Set([DEFAULT_BASE_URL, apiClient.getBaseUrl(), "http://localhost:8000"])
+    ).filter(Boolean);
     const originalUrl = apiClient.getBaseUrl();
 
     try {
       let login: { token: string; user: UserProfile } | null = null;
       for (const candidateUrl of candidates) {
         apiClient.setBaseUrl(candidateUrl);
+        const isLocal =
+          candidateUrl.includes("localhost") ||
+          candidateUrl.includes("127.0.0.1") ||
+          /^https?:\/\/(\d{1,3}\.){3}\d{1,3}/.test(candidateUrl);
         try {
           login = await apiClient.request<{ token: string; user: UserProfile }>(
             "/api/v1/auth/dev-login",
@@ -136,7 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               method: "POST",
               body: { uid },
               skipAuth: true,
-              timeoutMs: 2500,
+              timeoutMs: isLocal ? 2500 : 25000,
             }
           );
           setApiBaseUrlState(candidateUrl);
@@ -173,8 +179,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function init() {
       try {
+        const hasExplicitCloudUrl = Boolean(process.env.EXPO_PUBLIC_API_URL);
         const savedUrl = await AsyncStorage.getItem(STORAGE_API_URL_KEY);
-        if (savedUrl && savedUrl !== "http://10.0.2.2:8000") {
+        if (!hasExplicitCloudUrl && savedUrl && savedUrl !== "http://10.0.2.2:8000") {
           apiClient.setBaseUrl(savedUrl);
           setApiBaseUrlState(apiClient.getBaseUrl());
         } else {
@@ -193,15 +200,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else {
           setIsAuthenticated(false);
           setLoading(false);
-          // Non-blocking health check across detected LAN/localhost URLs
+          // Non-blocking health check across detected LAN/localhost/cloud URLs
           void (async () => {
             const candidates = Array.from(
-              new Set([apiClient.getBaseUrl(), DEFAULT_BASE_URL, "http://localhost:8000"])
-            );
+              new Set([DEFAULT_BASE_URL, apiClient.getBaseUrl(), "http://localhost:8000"])
+            ).filter(Boolean);
             for (const candidateUrl of candidates) {
               apiClient.setBaseUrl(candidateUrl);
+              const isLocal =
+                candidateUrl.includes("localhost") ||
+                candidateUrl.includes("127.0.0.1") ||
+                /^https?:\/\/(\d{1,3}\.){3}\d{1,3}/.test(candidateUrl);
               try {
-                await apiClient.request("/health", { skipAuth: true, timeoutMs: 2000 });
+                await apiClient.request("/health", {
+                  skipAuth: true,
+                  timeoutMs: isLocal ? 2000 : 20000,
+                });
                 setApiBaseUrlState(candidateUrl);
                 setBackendOnline(true);
                 return;
@@ -318,22 +332,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const requestPasswordReset = useCallback(async (email: string) => {
     try {
-      const res = await apiClient.request<{ demoResetCode?: string; message: string }>(
-        "/api/v1/auth/forgot-password",
-        {
-          method: "POST",
-          body: { email: email.trim().toLowerCase() },
-          skipAuth: true,
-        }
-      );
+      const res = await apiClient.request<{
+        demoResetCode?: string;
+        emailSent?: boolean;
+        message: string;
+      }>("/api/v1/auth/forgot-password", {
+        method: "POST",
+        body: { email: email.trim().toLowerCase() },
+        skipAuth: true,
+      });
       return res;
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiClientError || backendOnline) {
+        throw err;
+      }
       return {
         demoResetCode: "482910",
-        message: "Verification code 482910 ready. Enter your new password below.",
+        emailSent: false,
+        message: "Offline mode: demo OTP 482910 ready. Enter your new password below.",
       };
     }
-  }, []);
+  }, [backendOnline]);
 
   const confirmPasswordReset = useCallback(
     async (email: string, resetCode: string, newPassword: string) => {

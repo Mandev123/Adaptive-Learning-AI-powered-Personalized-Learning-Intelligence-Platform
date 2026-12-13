@@ -13,10 +13,12 @@ import {
 import { AuroraDecor, FadeSlideIn, ScalePressable } from "../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { getLessonById, type Lesson } from "../config/lessonService";
+import { useThemeMode } from "../context/ThemeContext";
 import { enqueueLearningEvent } from "../services/offlineQueue";
 
 export default function LessonScreen() {
   const router = useRouter();
+  const { palette, isDark } = useThemeMode();
 
   const { lessonId, title, difficulty, progress } = useLocalSearchParams<{
     lessonId?: string;
@@ -65,22 +67,22 @@ export default function LessonScreen() {
   }
 
   return (
-    <View style={styles.screen}>
-      <AuroraDecor />
+    <View style={[styles.screen, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => router.back()} style={styles.backLink}>
-          <Ionicons name="arrow-back" size={18} color={AppPalette.primary} />
-          <Text style={styles.backLinkText}>Back</Text>
+          <Ionicons name="arrow-back" size={18} color={palette.primary} />
+          <Text style={[styles.backLinkText, { color: palette.primary }]}>Back</Text>
         </Pressable>
 
         {loading ? (
-          <ActivityIndicator color={AppPalette.primary} style={{ marginTop: 40 }} />
+          <ActivityIndicator color={palette.primary} style={{ marginTop: 40 }} />
         ) : (
           <>
             <FadeSlideIn delay={0}>
-              <View style={styles.heroCard}>
+              <View style={[styles.heroCard, { backgroundColor: palette.navy }]}>
                 <AuroraDecor dark />
-                <Text style={styles.heroEyebrow}>STUDY MODULE</Text>
+                <Text style={styles.heroEyebrow}>LESSON</Text>
                 <Text style={styles.heading}>
                   {lesson?.title ?? title ?? "Lesson Details"}
                 </Text>
@@ -90,7 +92,7 @@ export default function LessonScreen() {
                 </Text>
                 <View style={styles.masteryPill}>
                   <Text style={styles.masteryPillText}>
-                    Topic Mastery Estimate:{" "}
+                    Mastery:{" "}
                     {lesson?.topicMastery !== undefined && lesson?.topicMastery !== null
                       ? `${Math.round(lesson.topicMastery * 100)}%`
                       : `${progress ?? "0"}%`}
@@ -100,9 +102,16 @@ export default function LessonScreen() {
             </FadeSlideIn>
 
             <FadeSlideIn delay={80}>
-              <View style={styles.lessonBox}>
-                <Text style={styles.sectionTitle}>Learning Material</Text>
-                <Text style={styles.content}>
+              <View
+                style={[
+                  styles.lessonBox,
+                  { backgroundColor: palette.surface, borderColor: palette.border },
+                ]}
+              >
+                <Text style={[styles.sectionTitle, { color: palette.primary }]}>
+                  Study Notes
+                </Text>
+                <Text style={[styles.content, { color: palette.text }]}>
                   {lesson?.contentMarkdown ??
                     lesson?.description ??
                     "Study the core concepts carefully and test your understanding with the topic quiz."}
@@ -139,11 +148,11 @@ export default function LessonScreen() {
                 })
               }
             >
-              <Text style={styles.primaryBtnText}>Take Topic Quiz (Update Twin) →</Text>
+              <Text style={styles.primaryBtnText}>Take Quick Quiz →</Text>
             </ScalePressable>
 
             <ScalePressable style={styles.secondaryBtn} onPress={() => void handleComplete()}>
-              <Text style={styles.secondaryBtnText}>Mark Lesson Completed</Text>
+              <Text style={styles.secondaryBtnText}>Mark as Completed</Text>
             </ScalePressable>
           </>
         )}

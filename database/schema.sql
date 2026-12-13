@@ -79,6 +79,10 @@ CREATE TABLE IF NOT EXISTS lessons (
     checkpoints_json TEXT NOT NULL DEFAULT '[]',
     is_ai_generated INTEGER NOT NULL DEFAULT 0,
     is_sample_data INTEGER NOT NULL DEFAULT 0,
+    target_batch_id TEXT,
+    target_student_uids_json TEXT NOT NULL DEFAULT '[]',
+    attachment_filename TEXT,
+    created_by_uid TEXT,
     FOREIGN KEY (course_id) REFERENCES courses(course_id) ON DELETE CASCADE,
     FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
 );
@@ -261,6 +265,18 @@ CREATE TABLE IF NOT EXISTS recommendation_logs (
     signals_json TEXT NOT NULL,
     model_version TEXT NOT NULL,
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS batches (
+    batch_id TEXT PRIMARY KEY,
+    course_id TEXT NOT NULL,
+    teacher_uid TEXT NOT NULL,
+    name TEXT NOT NULL,
+    invite_code TEXT UNIQUE NOT NULL,
+    member_uids_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (course_id) REFERENCES courses(course_id) ON DELETE CASCADE,
+    FOREIGN KEY (teacher_uid) REFERENCES users(uid) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS audit_logs (

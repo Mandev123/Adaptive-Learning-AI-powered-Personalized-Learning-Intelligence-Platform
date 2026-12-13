@@ -111,7 +111,7 @@ class ApiClient {
     }
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutMs = options.timeoutMs ?? 5000;
+    const timeoutMs = options.timeoutMs ?? 15000;
     const timer = controller
       ? setTimeout(() => controller.abort(), timeoutMs)
       : null;
@@ -139,10 +139,16 @@ class ApiClient {
     }
 
     if (!res.ok) {
+      let detailMsg = "";
+      if (Array.isArray(parsed.detail) && parsed.detail.length > 0) {
+        detailMsg = String((parsed.detail[0] as { msg?: unknown })?.msg ?? "");
+      } else if (typeof parsed.detail === "string") {
+        detailMsg = parsed.detail;
+      }
       throw new ApiClientError(
         res.status,
         String(parsed.code ?? `HTTP_${res.status}`),
-        String(parsed.message ?? "Request failed"),
+        String(parsed.message ?? (detailMsg || `Error ${res.status}`)),
         parsed.requestId ? String(parsed.requestId) : undefined
       );
     }

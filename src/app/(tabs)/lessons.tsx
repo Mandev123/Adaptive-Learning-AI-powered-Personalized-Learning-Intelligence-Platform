@@ -16,6 +16,7 @@ import {
   ScalePressable,
 } from "../../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
+import { useThemeMode } from "../../context/ThemeContext";
 import {
   getCourseLessons,
   getCourses,
@@ -26,6 +27,7 @@ import LessonCard from "../components/LessonCard";
 
 export default function LessonsScreen() {
   const router = useRouter();
+  const { palette, isDark } = useThemeMode();
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string>("course_networks");
@@ -60,25 +62,19 @@ export default function LessonsScreen() {
   );
 
   return (
-    <View style={styles.container}>
-      <AuroraDecor />
+    <View style={[styles.container, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <FadeSlideIn delay={0}>
-          <View style={styles.heroHeader}>
+          <View style={[styles.heroHeader, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
-            <Text style={styles.eyebrow}>CURRICULUM &amp; GRAPH</Text>
+            <Text style={styles.eyebrow}>COURSES</Text>
             <Text style={styles.heading}>My Learning</Text>
             <Text style={styles.subtitle}>
-              Explore courses, prerequisite topic maps, lessons, and adaptive quizzes.
+              Browse subjects, study lessons, and practice quizzes.
             </Text>
           </View>
         </FadeSlideIn>
-
-        {isSample && (
-          <Text style={styles.warning}>
-            Offline / Sample Mode: showing saved curriculum data.
-          </Text>
-        )}
 
         {/* Course Selector */}
         <FadeSlideIn delay={60}>
@@ -108,11 +104,21 @@ export default function LessonsScreen() {
         {/* Prerequisite Topic Map */}
         {topics.length > 0 && (
           <FadeSlideIn delay={110}>
-            <View style={styles.mapCard}>
+            <View
+              style={[
+                styles.mapCard,
+                { backgroundColor: palette.surface, borderColor: palette.border },
+              ]}
+            >
               <View style={styles.mapHeaderRow}>
-                <Text style={styles.sectionLabel}>PREREQUISITE KNOWLEDGE GRAPH</Text>
+                <Text style={[styles.sectionLabel, { color: palette.primary }]}>
+                  TOPIC ROADMAP
+                </Text>
                 <ScalePressable
-                  style={styles.simLinkBtn}
+                  style={[
+                    styles.simLinkBtn,
+                    { backgroundColor: palette.surfaceTintIndigo, borderColor: palette.border },
+                  ]}
                   onPress={() =>
                     router.push({
                       pathname: "/simulate",
@@ -120,27 +126,35 @@ export default function LessonsScreen() {
                     })
                   }
                 >
-                  <Ionicons name="git-branch-outline" size={14} color={AppPalette.primary} />
-                  <Text style={styles.simLinkText}>Branch Simulator →</Text>
+                  <Ionicons name="git-branch-outline" size={14} color={palette.primary} />
+                  <Text style={[styles.simLinkText, { color: palette.primary }]}>
+                    Branch Simulator →
+                  </Text>
                 </ScalePressable>
               </View>
               {topics.map((topic, idx) => {
                 const masteryPct = Math.round((topic.masteryEstimate ?? 0.25) * 100);
                 const prereqEdges = edges.filter((e) => e.toTopicId === topic.topicId);
                 return (
-                  <View key={topic.topicId} style={styles.topicNode}>
+                  <View
+                    key={topic.topicId}
+                    style={[styles.topicNode, { borderTopColor: palette.border }]}
+                  >
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.topicTitle}>
+                      <Text style={[styles.topicTitle, { color: palette.text }]}>
                         {idx + 1}. {topic.title}
                       </Text>
                       {prereqEdges.length > 0 && (
-                        <Text style={styles.topicPrereq}>
+                        <Text style={[styles.topicPrereq, { color: palette.textMuted }]}>
                           Requires: {prereqEdges.map((e) => e.fromTopicId.replace("topic_", "")).join(", ")}
                         </Text>
                       )}
                     </View>
                     <ScalePressable
-                      style={styles.quizMiniBtn}
+                      style={[
+                        styles.quizMiniBtn,
+                        { backgroundColor: palette.surfaceTintBlue, borderColor: palette.border },
+                      ]}
                       onPress={() =>
                         router.push({
                           pathname: "/quiz",
@@ -153,7 +167,9 @@ export default function LessonsScreen() {
                         })
                       }
                     >
-                      <Text style={styles.quizMiniText}>{masteryPct}% · Quiz</Text>
+                      <Text style={[styles.quizMiniText, { color: palette.primary }]}>
+                        {masteryPct}% · Quiz
+                      </Text>
                     </ScalePressable>
                   </View>
                 );
@@ -164,7 +180,7 @@ export default function LessonsScreen() {
 
         {/* Lessons List */}
         <FadeSlideIn delay={160}>
-          <Text style={styles.sectionHeading}>Lessons</Text>
+          <Text style={[styles.sectionHeading, { color: palette.text }]}>Lessons</Text>
 
           {loading ? (
             <ActivityIndicator color={AppPalette.primary} style={{ marginTop: 20 }} />
@@ -192,7 +208,7 @@ export default function LessonsScreen() {
                 {lesson.completed && (
                   <View style={styles.completedBadge}>
                     <Ionicons name="checkmark-circle" size={14} color="#059669" />
-                    <Text style={styles.completedText}>Lesson viewed/completed</Text>
+                    <Text style={styles.completedText}>Completed</Text>
                   </View>
                 )}
               </View>

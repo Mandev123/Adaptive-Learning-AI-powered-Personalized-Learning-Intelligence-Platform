@@ -14,6 +14,7 @@ import {
 import { AuroraDecor, FadeSlideIn, ScalePressable } from "../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
+import { useThemeMode } from "../context/ThemeContext";
 
 type AuthMode = "login" | "register" | "forgot";
 
@@ -44,6 +45,7 @@ export default function LoginScreen() {
     switchDemoUser,
   } = useAuth();
 
+  const { palette, isDark } = useThemeMode();
   const [mode, setMode] = useState<AuthMode>("login");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("mandev@learnmind.edu");
@@ -143,15 +145,15 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={styles.screen}>
-      <AuroraDecor />
+    <View style={[styles.screen, { backgroundColor: palette.bg }]}>
+      <AuroraDecor dark={isDark} />
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
         {/* Graphical Midnight Sapphire Hero */}
         <FadeSlideIn delay={0}>
-          <View style={styles.heroHeader}>
+          <View style={[styles.heroHeader, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
             <View style={styles.heroBadgeRow}>
               <View style={styles.logoCircle}>
@@ -180,7 +182,12 @@ export default function LoginScreen() {
 
         {/* Elevated Glass-White Auth Card */}
         <FadeSlideIn delay={80}>
-          <View style={styles.card}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
             <View style={styles.tabRow}>
               <Pressable
                 style={[styles.tabBtn, mode === "login" && styles.tabBtnActive]}
@@ -288,23 +295,41 @@ export default function LoginScreen() {
 
             {mode === "forgot" && resetRequested && (
               <>
-                <Text style={styles.fieldLabel}>Verification Code</Text>
+                <Text style={[styles.fieldLabel, { color: palette.textSecondary }]}>
+                  6-Digit Email OTP
+                </Text>
                 <TextInput
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: palette.surfaceSoft,
+                      borderColor: palette.borderStrong,
+                      color: palette.text,
+                    },
+                  ]}
                   value={resetCode}
                   onChangeText={setResetCode}
                   keyboardType="numeric"
-                  placeholder="6-digit code (e.g., 482910)"
-                  placeholderTextColor="#94A3B8"
+                  placeholder="Enter 6-digit OTP from email"
+                  placeholderTextColor={palette.textMuted}
                 />
-                <Text style={styles.fieldLabel}>New Password</Text>
+                <Text style={[styles.fieldLabel, { color: palette.textSecondary }]}>
+                  New Password
+                </Text>
                 <TextInput
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: palette.surfaceSoft,
+                      borderColor: palette.borderStrong,
+                      color: palette.text,
+                    },
+                  ]}
                   value={newPassword}
                   onChangeText={setNewPassword}
                   secureTextEntry
                   placeholder="At least 6 characters"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={palette.textMuted}
                 />
               </>
             )}
@@ -341,8 +366,8 @@ export default function LoginScreen() {
                     : mode === "register"
                       ? "Create Account →"
                       : resetRequested
-                        ? "Save New Password"
-                        : "Send Verification Code"}
+                        ? "Verify OTP & Save Password"
+                        : "Send OTP to Email"}
                 </Text>
               )}
             </ScalePressable>
@@ -364,10 +389,17 @@ export default function LoginScreen() {
 
         {/* Quick 1-Tap Sign In */}
         <FadeSlideIn delay={160}>
-          <View style={styles.quickCard}>
-            <Text style={styles.quickTitle}>Quick Sign-In (Ready Profiles)</Text>
-            <Text style={styles.quickSub}>
-              Tap any student or professor profile to enter directly (password: learnmind123)
+          <View
+            style={[
+              styles.quickCard,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
+            <Text style={[styles.quickTitle, { color: palette.text }]}>
+              Quick Sign-In
+            </Text>
+            <Text style={[styles.quickSub, { color: palette.textMuted }]}>
+              Tap any profile to enter right away
             </Text>
             <View style={styles.quickGrid}>
               {QUICK_PROFILES.map((p) => {
@@ -375,25 +407,28 @@ export default function LoginScreen() {
                 return (
                   <ScalePressable
                     key={p.uid}
-                    style={styles.quickBtn}
+                    style={[
+                      styles.quickBtn,
+                      { backgroundColor: palette.surfaceSoft, borderColor: palette.border },
+                    ]}
                     onPress={() => void handleQuickProfile(p.uid)}
                   >
                     <View
                       style={[
                         styles.avatar,
-                        { backgroundColor: isProf ? AppPalette.navy : AppPalette.primary },
+                        { backgroundColor: isProf ? palette.navy : palette.primary },
                       ]}
                     >
                       <Text style={styles.avatarText}>{p.name[0]}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.quickName} numberOfLines={1}>
+                      <Text style={[styles.quickName, { color: palette.text }]} numberOfLines={1}>
                         {p.name}
                       </Text>
-                      <Text style={styles.quickRole}>{p.role}</Text>
+                      <Text style={[styles.quickRole, { color: palette.textMuted }]}>{p.role}</Text>
                     </View>
                     <View style={styles.quickArrowPill}>
-                      <Ionicons name="arrow-forward" size={14} color={AppPalette.primary} />
+                      <Ionicons name="arrow-forward" size={14} color={palette.primary} />
                     </View>
                   </ScalePressable>
                 );
@@ -407,7 +442,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: AppPalette.bg },
+  screen: { flex: 1 },
   container: {
     padding: 18,
     paddingTop: 38,
@@ -417,7 +452,6 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   heroHeader: {
-    backgroundColor: AppPalette.navy,
     borderRadius: 24,
     padding: 20,
     marginBottom: 16,
@@ -425,16 +459,6 @@ const styles = StyleSheet.create({
     ...HeroShadow,
   },
   heroBadgeRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
-  logoCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: AppPalette.primary,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(147, 197, 253, 0.35)",
-  },
   heroPill: {
     backgroundColor: "rgba(59, 91, 219, 0.32)",
     borderColor: "rgba(147, 197, 253, 0.35)",
@@ -442,6 +466,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
+  },
+  logoCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: "#3B5BDB",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(147, 197, 253, 0.35)",
   },
   heroPillText: {
     color: "#DBEAFE",
@@ -588,7 +622,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: AppPalette.surfaceTintIndigo,
+    backgroundColor: "rgba(59, 91, 219, 0.14)",
     justifyContent: "center",
     alignItems: "center",
   },

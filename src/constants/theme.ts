@@ -54,6 +54,39 @@ export const AppPalette = {
   purple: '#7C3AED',
 } as const;
 
+export const DarkAppPalette = {
+  bg: '#090F1D',
+  navy: '#121D35',
+  navyDeep: '#080D1A',
+  navySoft: '#192746',
+  surface: '#11192B',
+  surfaceSoft: '#18233A',
+  surfaceTintBlue: '#162847',
+  surfaceTintIndigo: '#1B2848',
+  surfaceTintCyan: '#112E3B',
+  surfaceTintGreen: '#0E2922',
+  surfaceTintAmber: '#2E220D',
+  surfaceTintRose: '#2F151A',
+  surfaceTintPurple: '#24193D',
+  border: '#22314F',
+  borderStrong: '#324770',
+  text: '#F8FAFC',
+  textSecondary: '#CBD5E1',
+  textMuted: '#94A3B8',
+  primary: '#6384FF',
+  primaryDeep: '#4F6DF5',
+  primaryBlue: '#3B82F6',
+  sky: '#38BDF8',
+  emerald: '#34D399',
+  emeraldDark: '#10B981',
+  amber: '#FBBF24',
+  orange: '#FB923C',
+  rose: '#F87171',
+  purple: '#A78BFA',
+} as const;
+
+export type ActivePalette = typeof AppPalette | typeof DarkAppPalette;
+
 export const CardShadow = Platform.select({
   ios: {
     shadowColor: '#0F172A',

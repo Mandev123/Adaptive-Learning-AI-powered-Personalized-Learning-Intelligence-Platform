@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
 import { AnimatedProgressBar, ScalePressable } from "../../components/MotionPrimitives";
-import { AppPalette, CardShadow } from "../../constants/theme";
+import { CardShadow } from "../../constants/theme";
+import { useThemeMode } from "../../context/ThemeContext";
 
 type LessonCardProps = {
   title: string;
@@ -28,13 +29,20 @@ export default function LessonCard({
   progress,
   onPress,
 }: LessonCardProps) {
+  const { palette } = useThemeMode();
   const safeProgress = Math.max(0, Math.min(100, progress));
   const tone = difficultyBadgeColors(difficulty);
 
   return (
-    <ScalePressable onPress={onPress} style={styles.card}>
+    <ScalePressable
+      onPress={onPress}
+      style={[
+        styles.card,
+        { backgroundColor: palette.surface, borderColor: palette.border },
+      ]}
+    >
       <View style={styles.topRow}>
-        <View style={styles.iconContainer}>
+        <View style={[styles.iconContainer, { backgroundColor: palette.navy }]}>
           <Ionicons name="book" size={20} color="#FFFFFF" />
         </View>
 
@@ -49,28 +57,32 @@ export default function LessonCard({
           </Text>
         </View>
 
-        <View style={styles.arrowCircle}>
-          <Ionicons name="chevron-forward" size={16} color={AppPalette.primary} />
+        <View style={[styles.arrowCircle, { backgroundColor: palette.surfaceTintIndigo }]}>
+          <Ionicons name="chevron-forward" size={16} color={palette.primary} />
         </View>
       </View>
 
-      <Text style={styles.title}>{title}</Text>
+      <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
 
       <View style={styles.progressInfo}>
-        <Text style={styles.progressLabel}>Mastery Progress</Text>
-        <Text style={styles.progressValue}>{safeProgress}%</Text>
+        <Text style={[styles.progressLabel, { color: palette.textMuted }]}>
+          Mastery Progress
+        </Text>
+        <Text style={[styles.progressValue, { color: palette.primary }]}>
+          {safeProgress}%
+        </Text>
       </View>
 
       <AnimatedProgressBar
         percent={safeProgress}
         height={8}
-        trackColor="#E2E8F0"
-        fillColor={safeProgress >= 75 ? AppPalette.emerald : AppPalette.primary}
+        trackColor={palette.border}
+        fillColor={safeProgress >= 75 ? palette.emerald : palette.primary}
       />
 
-      <View style={styles.footerRow}>
-        <Text style={styles.tapHint}>Tap to open lesson</Text>
-        <Ionicons name="arrow-forward" size={14} color={AppPalette.primary} />
+      <View style={[styles.footerRow, { borderTopColor: palette.border }]}>
+        <Text style={[styles.tapHint, { color: palette.primary }]}>Tap to open lesson</Text>
+        <Ionicons name="arrow-forward" size={14} color={palette.primary} />
       </View>
     </ScalePressable>
   );
@@ -82,9 +94,7 @@ const styles = StyleSheet.create({
     padding: 18,
     marginTop: 12,
     borderRadius: 18,
-    backgroundColor: AppPalette.surface,
     borderWidth: 1,
-    borderColor: AppPalette.border,
     ...CardShadow,
   },
   topRow: {
@@ -97,7 +107,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: AppPalette.navy,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -116,14 +125,12 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: AppPalette.surfaceTintIndigo,
     justifyContent: "center",
     alignItems: "center",
   },
   title: {
     fontSize: 18,
     fontWeight: "bold",
-    color: AppPalette.text,
     lineHeight: 24,
   },
   progressInfo: {
@@ -134,13 +141,11 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     fontSize: 12,
-    color: AppPalette.textMuted,
     fontWeight: "600",
   },
   progressValue: {
     fontSize: 13,
     fontWeight: "bold",
-    color: AppPalette.primary,
   },
   footerRow: {
     flexDirection: "row",
@@ -149,11 +154,9 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
   },
   tapHint: {
     fontSize: 13,
-    color: AppPalette.primary,
     fontWeight: "700",
   },
 });
