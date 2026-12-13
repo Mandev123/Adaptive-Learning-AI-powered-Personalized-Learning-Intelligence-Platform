@@ -66,11 +66,10 @@ def verify_dev_token(token: str, settings: Settings) -> dict[str, Any] | None:
 
 
 def verify_firebase_id_token(token: str, settings: Settings) -> dict[str, Any]:
-    import firebase_admin
     from firebase_admin import auth as fb_auth
+    from app.core.firebase_init import ensure_firebase_app
 
-    if not firebase_admin._apps:
-        firebase_admin.initialize_app(options={"projectId": settings.firebase_project_id})
+    ensure_firebase_app(settings.firebase_project_id)
     return fb_auth.verify_id_token(token, check_revoked=False)
 
 

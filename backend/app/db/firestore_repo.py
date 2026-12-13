@@ -15,11 +15,10 @@ class FirestoreRepository(DatabaseRepository):
         self._db = None
 
     def initialize(self) -> None:
-        import firebase_admin
         from firebase_admin import firestore
+        from app.core.firebase_init import ensure_firebase_app
 
-        if not firebase_admin._apps:
-            firebase_admin.initialize_app(options={"projectId": self.project_id})
+        ensure_firebase_app(self.project_id)
         self._db = firestore.client()
 
     @property
