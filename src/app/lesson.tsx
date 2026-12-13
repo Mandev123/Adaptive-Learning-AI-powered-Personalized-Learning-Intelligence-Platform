@@ -13,11 +13,15 @@ import {
 import { AuroraDecor, FadeSlideIn, ScalePressable } from "../components/MotionPrimitives";
 import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { getLessonById, type Lesson } from "../config/lessonService";
+import { useAuth } from "../context/AuthContext";
 import { useThemeMode } from "../context/ThemeContext";
+import { apiClient } from "../services/apiClient";
 import { enqueueLearningEvent } from "../services/offlineQueue";
+import type { AIGeneration } from "../types/domain";
 
 export default function LessonScreen() {
   const router = useRouter();
+  const { backendOnline } = useAuth();
   const { palette, isDark } = useThemeMode();
 
   const { lessonId, title, difficulty, progress } = useLocalSearchParams<{
@@ -29,6 +33,7 @@ export default function LessonScreen() {
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [loading, setLoading] = useState(true);
+  const [generatingQuiz, setGeneratingQuiz] = useState(false);
   const [completionNotice, setCompletionNotice] = useState("");
 
   useEffect(() => {
@@ -50,6 +55,72 @@ export default function LessonScreen() {
     }
     void load();
   }, [lessonId]);
+
+  async function handleGenerateTopicQuiz() {
+    if (!lesson || generatingQuiz) return;
+    if (!backendOnline) {
+      setCompletionNotice("Connect to backend to generate an AI quiz for this lesson topic.");
+      return;
+    }
+    setGeneratingQuiz(true);
+    setCompletionNotice("");
+    try {
+      const gen = await apiClient.request<AIGeneration>("/api/v1/ai/generate-quiz", {
+        method: "POST",
+        timeoutMs: 25000,
+        body: {
+          courseId: lesson.courseId,
+          topicId: lesson.topicId,
+          prompt: `${lesson.title}: ${(lesson.contentMarkdown || lesson.description || "").slice(0, 1200)}`,
+          numMcq: 3,
+          numTrueFalse: 2,
+          numFlashcards: 2,
+        },
+      });
+      const combined = [
+        ...(gen.payload.mcqs ?? []).map((q) => ({
+          questionId: q.questionId,
+          courseId: lesson.courseId,
+          topicId: lesson.topicId,
+          questionType: "mcq",
+          prompt: q.prompt,
+          options: q.options ?? [q.correctAnswer, "Option B", "Option C", "Option D"],
+          correctAnswer: q.correctAnswer,
+          explanation: q.explanation ?? "Generated from this lesson topic.",
+          difficulty: q.difficulty ?? "Intermediate",
+          difficultyBand: "intermediate",
+        })),
+        ...(gen.payload.trueFalse ?? []).map((q) => ({
+          questionId: q.questionId,
+          courseId: lesson.courseId,
+          topicId: lesson.topicId,
+          questionType: "true_false",
+          prompt: q.prompt,
+          options: q.options ?? ["True", "False"],
+          correctAnswer: q.correctAnswer,
+          explanation: q.explanation ?? "Generated from this lesson topic.",
+          difficulty: q.difficulty ?? "Beginner",
+          difficultyBand: "basic",
+        })),
+      ];
+      router.push({
+        pathname: "/quiz",
+        params: {
+          assessmentId: `lesson_ai_${lesson.lessonId}`,
+          topicId: lesson.topicId,
+          courseId: lesson.courseId,
+          title: `AI Quiz · ${lesson.title}`,
+          customQuestionsJson: JSON.stringify(combined),
+        },
+      });
+    } catch (err) {
+      setCompletionNotice(
+        err instanceof Error ? err.message : "Could not generate quiz for this topic."
+      );
+    } finally {
+      setGeneratingQuiz(false);
+    }
+  }
 
   async function handleComplete() {
     const resolvedId = lesson?.lessonId ?? lessonId ?? "react-native-basics";
@@ -149,6 +220,20 @@ export default function LessonScreen() {
               }
             >
               <Text style={styles.primaryBtnText}>Take Topic Quiz (Update Twin) →</Text>
+            </ScalePressable>
+
+            <ScalePressable
+              style={[
+                styles.secondaryBtn,
+                { marginBottom: 10, borderColor: palette.primary, backgroundColor: palette.surfaceTintIndigo },
+                generatingQuiz && { opacity: 0.7 },
+              ]}
+              disabled={generatingQuiz}
+              onPress={() => void handleGenerateTopicQuiz()}
+            >
+              <Text style={[styles.secondaryBtnText, { color: palette.primary }]}>
+                {generatingQuiz ? "Generating AI Quiz..." : "Generate AI Quiz for This Topic"}
+              </Text>
             </ScalePressable>
 
             <ScalePressable style={styles.secondaryBtn} onPress={() => void handleComplete()}>

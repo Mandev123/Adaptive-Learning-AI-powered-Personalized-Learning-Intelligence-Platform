@@ -760,9 +760,42 @@ def test_professor_batches_lesson_publish_and_otp_reset(client: TestClient):
         },
     )
     assert lesson_res.status_code == 200
+    assert lesson_res.json()["questionsCreated"] >= 3
     published = lesson_res.json()["lesson"]
     assert published["targetBatchId"] == batch["batchId"]
     assert "OpenFlow" in published["contentMarkdown"]
+
+    # Mandev (in batch) gets a topic-specific quiz for BOTH the lessonId AND the new topicId!
+    mandev_lesson_quiz = client.get(
+        f"/api/v1/assessments/{published['lessonId']}",
+        headers=mandev_hdr,
+    )
+    assert mandev_lesson_quiz.status_code == 200
+    lesson_qs = mandev_lesson_quiz.json()["questions"]
+    assert len(lesson_qs) >= 3
+    assert all(q["topicId"] == published["topicId"] for q in lesson_qs)
+
+    mandev_topic_quiz = client.get(
+        f"/api/v1/assessments/{published['topicId']}?courseId=course_networks",
+        headers=mandev_hdr,
+    )
+    assert mandev_topic_quiz.status_code == 200
+    assert all(q["topicId"] == published["topicId"] for q in mandev_topic_quiz.json()["questions"])
+
+    # AI generate-quiz with the new topicId (without documentId) also generates from the new topic/lesson!
+    topic_gen = client.post(
+        "/api/v1/ai/generate-quiz",
+        headers=mandev_hdr,
+        json={
+            "courseId": "course_networks",
+            "topicId": published["topicId"],
+            "numMcq": 2,
+            "numTrueFalse": 1,
+            "numFlashcards": 1,
+        },
+    )
+    assert topic_gen.status_code == 200
+    assert len(topic_gen.json()["payload"]["mcqs"]) == 2
 
     # Mandev (in batch) sees the lesson; Samir (not yet in batch) gets 403
     mandev_lessons = client.get("/api/v1/courses/course_networks/lessons", headers=mandev_hdr).json()["lessons"]

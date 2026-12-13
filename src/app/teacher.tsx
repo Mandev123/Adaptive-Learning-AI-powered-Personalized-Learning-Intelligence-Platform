@@ -355,6 +355,7 @@ export default function TeacherDashboardScreen() {
       showStatus("Enter a lesson title before publishing.", true);
       return;
     }
+    const isCreatingNewTopic = selectedTopicId === "__new__" || newTopicTitle.trim().length > 0;
     if (selectedTopicId === "__new__" && !newTopicTitle.trim()) {
       showStatus("Enter a name for the new topic.", true);
       return;
@@ -367,32 +368,36 @@ export default function TeacherDashboardScreen() {
     setPublishingLesson(true);
     setStatusMsg("");
     try {
-      const res = await apiClient.request<{ published: boolean; lesson: { title: string } }>(
-        "/api/v1/teacher/lessons",
-        {
-          method: "POST",
-          timeoutMs: 35000,
-          body: {
-            courseId,
-            topicId: selectedTopicId || "__new__",
-            newTopicTitle: selectedTopicId === "__new__" ? newTopicTitle.trim() : undefined,
-            title: lessonTitle.trim(),
-            difficulty: lessonDifficulty,
-            estimatedMinutes: Math.max(5, Number(lessonMinutes) || 15),
-            contentMarkdown: lessonContent.trim(),
-            targetBatchId: targetAudienceMode === "batch" ? targetBatchId || null : null,
-            targetStudentUids: targetAudienceMode === "students" ? targetStudentUids : [],
-            filename: attachedFile?.filename,
-            mimeType: attachedFile?.mimeType,
-            fileBase64: attachedFile?.fileBase64,
-          },
-        }
-      );
+      const res = await apiClient.request<{
+        published: boolean;
+        lesson: { title: string };
+        questionsCreated?: number;
+      }>("/api/v1/teacher/lessons", {
+        method: "POST",
+        timeoutMs: 35000,
+        body: {
+          courseId,
+          topicId: isCreatingNewTopic ? "__new__" : selectedTopicId || "__new__",
+          newTopicTitle: isCreatingNewTopic ? newTopicTitle.trim() : undefined,
+          title: lessonTitle.trim(),
+          difficulty: lessonDifficulty,
+          estimatedMinutes: Math.max(5, Number(lessonMinutes) || 15),
+          contentMarkdown: lessonContent.trim(),
+          targetBatchId: targetAudienceMode === "batch" ? targetBatchId || null : null,
+          targetStudentUids: targetAudienceMode === "students" ? targetStudentUids : [],
+          filename: attachedFile?.filename,
+          mimeType: attachedFile?.mimeType,
+          fileBase64: attachedFile?.fileBase64,
+        },
+      });
       setLessonTitle("");
       setNewTopicTitle("");
       setLessonContent("");
       setAttachedFile(null);
-      showStatus(`Published lesson "${res.lesson.title}" cleanly!`, false);
+      showStatus(
+        `Published lesson "${res.lesson.title}" with ${res.questionsCreated ?? 5} tailored topic quiz questions!`,
+        false
+      );
       await loadTeacherData();
     } catch (err) {
       showStatus(err instanceof Error ? err.message : "Failed to publish lesson.", true);

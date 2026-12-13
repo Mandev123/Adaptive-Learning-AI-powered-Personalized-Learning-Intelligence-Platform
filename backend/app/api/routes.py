@@ -70,6 +70,7 @@ from app.services.novel_intelligence import (
 from app.services.planner import generate_study_plan, recalculate_study_plan
 from app.services.rag import (
     answer_with_rag_tutor,
+    ensure_questions_for_lesson_or_topic,
     generate_quiz_draft_from_notes,
     ingest_document,
 )
@@ -565,6 +566,28 @@ def get_assessment_questions(
     questions = repo.list_questions(lesson_id=assessment_id)
     if not questions:
         questions = repo.list_questions(topic_id=topic_id or assessment_id)
+
+    if not questions:
+        matched_lesson = repo.get_lesson(assessment_id)
+        resolved_tid = topic_id or (matched_lesson.get("topicId") if matched_lesson else None) or assessment_id
+        matched_topic = repo.get_topic(resolved_tid) if resolved_tid and resolved_tid != "adaptive" else None
+        if matched_lesson or matched_topic:
+            resolved_cid = (
+                (matched_lesson or {}).get("courseId")
+                or (matched_topic or {}).get("courseId")
+                or course_id
+                or "course_networks"
+            )
+            questions = ensure_questions_for_lesson_or_topic(
+                repo=repo,
+                user=user,
+                course_id=resolved_cid,
+                topic_id=(matched_topic or {}).get("topicId") or (matched_lesson or {}).get("topicId") or resolved_tid,
+                lesson_id=matched_lesson["lessonId"] if matched_lesson else None,
+                title=(matched_lesson or matched_topic or {}).get("title", ""),
+                content_text=(matched_lesson or {}).get("contentMarkdown", ""),
+            )
+
     if not questions and course_id:
         questions = repo.list_questions(course_id=course_id)
     if not questions and assessment_id == "adaptive":
@@ -1663,6 +1686,16 @@ def upload_file_to_batch(
         }
     )
 
+    ensure_questions_for_lesson_or_topic(
+        repo=repo,
+        user=user,
+        course_id=course_id,
+        topic_id=topic_id,
+        lesson_id=lesson_id,
+        title=lesson_title,
+        content_text=content_md or doc["filename"],
+    )
+
     users_by_id = {u["uid"]: u for u in repo.list_users()}
     return {
         "uploaded": True,
@@ -1688,7 +1721,7 @@ def publish_teacher_lesson(
     teacher_name = (teacher_profile or {}).get("displayName") or user.email
 
     topic_id = (body.topicId or "").strip()
-    if (not topic_id or topic_id == "__new__") and body.newTopicTitle and body.newTopicTitle.strip():
+    if body.newTopicTitle and body.newTopicTitle.strip():
         existing_topics = repo.list_topics(body.courseId)
         topic_id = f"topic_{uuid.uuid4().hex[:8]}"
         repo.upsert_topic(
@@ -1703,7 +1736,7 @@ def publish_teacher_lesson(
                 "bkt": {"prior": 0.25, "transit": 0.18, "guess": 0.20, "slip": 0.10},
             }
         )
-    elif topic_id:
+    elif topic_id and topic_id != "__new__":
         topic = repo.get_topic(topic_id)
         if not topic:
             raise ApiError(404, "TOPIC_NOT_FOUND", f"Topic '{topic_id}' not found.")
@@ -1776,4 +1809,19 @@ def publish_teacher_lesson(
         }
     )
 
-    return {"published": True, "lesson": lesson_record}
+    generated_questions = ensure_questions_for_lesson_or_topic(
+        repo=repo,
+        user=user,
+        course_id=body.courseId,
+        topic_id=topic_id,
+        lesson_id=lesson_id,
+        title=lesson_record["title"],
+        content_text=content_md,
+    )
+
+    return {
+        "published": True,
+        "lesson": lesson_record,
+        "topicId": topic_id,
+        "questionsCreated": len(generated_questions),
+    }

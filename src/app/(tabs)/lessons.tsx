@@ -141,6 +141,7 @@ export default function LessonsScreen() {
               {topics.map((topic, idx) => {
                 const masteryPct = Math.round((topic.masteryEstimate ?? 0.25) * 100);
                 const prereqEdges = edges.filter((e) => e.toTopicId === topic.topicId);
+                const topicLesson = lessons.find((l) => l.topicId === topic.topicId);
                 return (
                   <View
                     key={topic.topicId}
@@ -156,27 +157,55 @@ export default function LessonsScreen() {
                         </Text>
                       )}
                     </View>
-                    <ScalePressable
-                      style={[
-                        styles.quizMiniBtn,
-                        { backgroundColor: palette.surfaceTintBlue, borderColor: palette.border },
-                      ]}
-                      onPress={() =>
-                        router.push({
-                          pathname: "/quiz",
-                          params: {
-                            assessmentId: topic.topicId,
-                            topicId: topic.topicId,
-                            courseId: topic.courseId,
-                            title: topic.title,
-                          },
-                        })
-                      }
-                    >
-                      <Text style={[styles.quizMiniText, { color: palette.primary }]}>
-                        {masteryPct}% · Quiz
-                      </Text>
-                    </ScalePressable>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                      {topicLesson && (
+                        <ScalePressable
+                          style={[
+                            styles.quizMiniBtn,
+                            {
+                              backgroundColor: palette.surfaceTintIndigo,
+                              borderColor: palette.border,
+                            },
+                          ]}
+                          onPress={() =>
+                            router.push({
+                              pathname: "/lesson",
+                              params: {
+                                lessonId: topicLesson.lessonId || topicLesson.id,
+                                title: topicLesson.title,
+                                difficulty: topicLesson.difficulty,
+                                progress: String(topicLesson.progress ?? 0),
+                              },
+                            })
+                          }
+                        >
+                          <Text style={[styles.quizMiniText, { color: palette.primary }]}>
+                            Lesson
+                          </Text>
+                        </ScalePressable>
+                      )}
+                      <ScalePressable
+                        style={[
+                          styles.quizMiniBtn,
+                          { backgroundColor: palette.surfaceTintBlue, borderColor: palette.border },
+                        ]}
+                        onPress={() =>
+                          router.push({
+                            pathname: "/quiz",
+                            params: {
+                              assessmentId: topic.topicId,
+                              topicId: topic.topicId,
+                              courseId: topic.courseId,
+                              title: topic.title,
+                            },
+                          })
+                        }
+                      >
+                        <Text style={[styles.quizMiniText, { color: palette.primary }]}>
+                          {masteryPct}% · Quiz
+                        </Text>
+                      </ScalePressable>
+                    </View>
                   </View>
                 );
               })}
@@ -193,32 +222,35 @@ export default function LessonsScreen() {
           ) : lessons.length === 0 ? (
             <Text style={styles.emptyText}>No lessons available for this course yet.</Text>
           ) : (
-            lessons.map((lesson) => (
-              <View key={lesson.lessonId || lesson.id} style={styles.lessonBlock}>
-                <LessonCard
-                  title={lesson.title}
-                  difficulty={`${lesson.difficulty} · ${lesson.estimatedMinutes} min`}
-                  progress={lesson.progress ?? 0}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/lesson",
-                      params: {
-                        lessonId: lesson.lessonId || lesson.id,
-                        title: lesson.title,
-                        difficulty: lesson.difficulty,
-                        progress: String(lesson.progress ?? 0),
-                      },
-                    })
-                  }
-                />
-                {lesson.completed && (
-                  <View style={styles.completedBadge}>
-                    <Ionicons name="checkmark-circle" size={14} color="#059669" />
-                    <Text style={styles.completedText}>Lesson viewed/completed</Text>
-                  </View>
-                )}
-              </View>
-            ))
+            lessons.map((lesson) => {
+              const topicLabel = topics.find((t) => t.topicId === lesson.topicId)?.title;
+              return (
+                <View key={lesson.lessonId || lesson.id} style={styles.lessonBlock}>
+                  <LessonCard
+                    title={lesson.title}
+                    difficulty={`${topicLabel ? `${topicLabel} · ` : ""}${lesson.difficulty} · ${lesson.estimatedMinutes} min`}
+                    progress={lesson.progress ?? 0}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/lesson",
+                        params: {
+                          lessonId: lesson.lessonId || lesson.id,
+                          title: lesson.title,
+                          difficulty: lesson.difficulty,
+                          progress: String(lesson.progress ?? 0),
+                        },
+                      })
+                    }
+                  />
+                  {lesson.completed && (
+                    <View style={styles.completedBadge}>
+                      <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                      <Text style={styles.completedText}>Lesson viewed/completed</Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })
           )}
         </FadeSlideIn>
       </ScrollView>

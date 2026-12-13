@@ -785,22 +785,60 @@ def generate_quiz_draft_from_notes(
     num_flashcards: int,
     prompt: str | None = None,
     api_key: str | None = None,
+    source_chunks: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Generate MCQ, True/False, and Flashcard drafts from an uploaded note or a user prompt."""
     clean_prompt = (prompt or "").strip()
-    chunks = _get_authorized_chunks(
-        repo,
-        user,
-        course_id=None if (document_id or clean_prompt) else course_id,
-        document_id=document_id,
-    )
-    if topic_id and not document_id and not clean_prompt:
-        topic_chunks = [c for c in chunks if c.get("topicId") == topic_id]
-        if topic_chunks:
-            chunks = topic_chunks
+    if source_chunks:
+        chunks = source_chunks
+    else:
+        chunks = _get_authorized_chunks(
+            repo,
+            user,
+            course_id=None if (document_id or clean_prompt) else course_id,
+            document_id=document_id,
+        )
+        if topic_id and not document_id and not clean_prompt:
+            topic_chunks = [c for c in chunks if c.get("topicId") == topic_id]
+            if topic_chunks:
+                chunks = topic_chunks
+            else:
+                topic_obj = repo.get_topic(topic_id)
+                topic_lessons = [
+                    l for l in repo.list_lessons(course_id=course_id) if l.get("topicId") == topic_id
+                ]
+                synthesized: list[dict[str, Any]] = []
+                for idx, l in enumerate(topic_lessons):
+                    txt = (l.get("contentMarkdown") or l.get("description") or l.get("title") or "").strip()
+                    if txt:
+                        synthesized.append(
+                            {
+                                "chunkId": f"lesson_{l['lessonId']}_{idx}",
+                                "courseId": l.get("courseId") or course_id,
+                                "topicId": topic_id,
+                                "pageOrSlide": l.get("title") or (topic_obj or {}).get("title") or "Lesson",
+                                "text": txt[:2500],
+                            }
+                        )
+                if not synthesized and topic_obj:
+                    synthesized.append(
+                        {
+                            "chunkId": f"topic_ctx_{topic_id}",
+                            "courseId": topic_obj.get("courseId") or course_id,
+                            "topicId": topic_id,
+                            "pageOrSlide": topic_obj.get("title") or "Topic Overview",
+                            "text": (
+                                f"{topic_obj.get('title', 'Topic')}. "
+                                f"{topic_obj.get('description', '')} "
+                                f"Core principles, key mechanisms, and practical applications of {topic_obj.get('title', 'this topic')}."
+                            ),
+                        }
+                    )
+                if synthesized:
+                    chunks = synthesized
 
-    # If generating from a prompt, pull matching authorized chunks + lesson context
-    if clean_prompt and not document_id:
+        # If generating from a prompt, pull matching authorized chunks + lesson context
+    if not source_chunks and clean_prompt and not document_id:
         ranked_prompt = retrieve_authorized_chunks(
             repo, user, query=clean_prompt, course_id=None, topic_id=topic_id, top_k=4
         )
@@ -1035,3 +1073,107 @@ def generate_quiz_draft_from_notes(
         }
     )
     return gen
+
+
+def ensure_questions_for_lesson_or_topic(
+    repo: DatabaseRepository,
+    user: AuthUser,
+    course_id: str,
+    topic_id: str,
+    lesson_id: str | None = None,
+    title: str = "",
+    content_text: str = "",
+    num_mcq: int = 3,
+    num_tf: int = 2,
+) -> list[dict[str, Any]]:
+    """Generate and approve topic/lesson-specific questions if none exist yet."""
+    if lesson_id:
+        existing = repo.list_questions(lesson_id=lesson_id)
+        if existing:
+            return existing
+    if topic_id:
+        existing_topic_qs = repo.list_questions(topic_id=topic_id)
+        if existing_topic_qs and not lesson_id:
+            return existing_topic_qs
+
+    topic_obj = repo.get_topic(topic_id) if topic_id else None
+    topic_title = (topic_obj or {}).get("title") or title or "Topic Study"
+    lesson_obj = repo.get_lesson(lesson_id) if lesson_id else None
+    lesson_title = (lesson_obj or {}).get("title") or title or topic_title
+    raw_content = (
+        content_text
+        or (lesson_obj or {}).get("contentMarkdown")
+        or (lesson_obj or {}).get("description")
+        or ""
+    ).strip()
+
+    if not raw_content:
+        topic_lessons = [
+            l for l in repo.list_lessons(course_id=course_id) if l.get("topicId") == topic_id
+        ]
+        raw_content = "\n\n".join(
+            (l.get("contentMarkdown") or l.get("description") or l.get("title") or "")
+            for l in topic_lessons
+        ).strip()
+
+    topic_doc_chunks = [
+        c for c in repo.list_document_chunks(course_id=course_id) if c.get("topicId") == topic_id
+    ]
+    doc_text = "\n\n".join(c.get("text", "") for c in topic_doc_chunks[:4] if c.get("text")).strip()
+    combined_source = "\n\n".join(part for part in [raw_content, doc_text] if part).strip()
+
+    if len(combined_source) < 60:
+        combined_source = (
+            f"{topic_title} ({lesson_title}): {combined_source} "
+            f"Mastering {topic_title} requires understanding its core mechanisms, "
+            f"practical trade-offs, and step-by-step problem solving in {lesson_title}."
+        ).strip()
+
+    # Build grounded source chunks directly from this topic & lesson material
+    prompt_context = f"Create a quiz strictly focused on topic '{topic_title}' ({lesson_title})."
+    grounded_chunks = [
+        {
+            "chunkId": f"src_{topic_id or lesson_id or 'topic'}_0",
+            "courseId": course_id,
+            "topicId": topic_id,
+            "pageOrSlide": lesson_title,
+            "text": combined_source[:3500],
+        }
+    ]
+    try:
+        gen = generate_quiz_draft_from_notes(
+            repo=repo,
+            user=user,
+            course_id=course_id,
+            topic_id=topic_id,
+            document_id=None,
+            num_mcq=num_mcq,
+            num_tf=num_tf,
+            num_flashcards=1,
+            prompt=prompt_context,
+            source_chunks=grounded_chunks,
+        )
+        payload = gen.get("payload", {})
+        raw_questions = list(payload.get("mcqs", [])) + list(payload.get("trueFalse", []))
+    except Exception:
+        raw_questions = []
+
+    saved_questions: list[dict[str, Any]] = []
+    for idx, q in enumerate(raw_questions):
+        qid = f"q_topic_{uuid.uuid4().hex[:8]}"
+        stored = repo.upsert_question(
+            {
+                **q,
+                "questionId": qid,
+                "courseId": course_id,
+                "topicId": topic_id,
+                "lessonId": lesson_id,
+                "status": "approved",
+                "isAIGenerated": True,
+                "difficulty": q.get("difficulty") or ("Beginner" if idx >= num_mcq else "Intermediate"),
+                "difficultyBand": q.get("difficultyBand") or ("basic" if idx >= num_mcq else "intermediate"),
+            }
+        )
+        saved_questions.append(stored)
+
+    return saved_questions

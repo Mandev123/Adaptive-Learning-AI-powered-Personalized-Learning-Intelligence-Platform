@@ -14,6 +14,7 @@ import {
 } from "react-native";
 
 import { AuroraDecor, FadeSlideIn } from "../../components/MotionPrimitives";
+import { getCourseTopics } from "../../config/lessonService";
 import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
 import { useThemeMode } from "../../context/ThemeContext";
@@ -45,7 +46,7 @@ type StoredDocument = {
   createdAt?: string;
 };
 
-const TOPIC_OPTIONS = [
+const DEFAULT_TOPIC_OPTIONS = [
   { c: "course_networks", t: "topic_ip_subnetting", label: "CIDR Subnetting" },
   { c: "course_networks", t: "topic_tcp_congestion", label: "TCP Congestion" },
   { c: "course_cs_ai", t: "topic_machine_learning", label: "Machine Learning" },
@@ -59,6 +60,7 @@ export default function TutorScreen() {
   const { palette, isDark } = useThemeMode();
   const firstName = user.displayName.split(" ")[0] || "Mandev";
 
+  const [topicOptions, setTopicOptions] = useState(DEFAULT_TOPIC_OPTIONS);
   const [courseId, setCourseId] = useState("course_networks");
   const [topicId, setTopicId] = useState("topic_ip_subnetting");
   const [level, setLevel] = useState<ExplanationLevel>(
@@ -99,11 +101,12 @@ export default function TutorScreen() {
   const loadDocuments = useCallback(async () => {
     if (!backendOnline) return;
     try {
-      const [docRes, trapRes] = await Promise.all([
+      const [docRes, trapRes, topicsRes] = await Promise.all([
         apiClient.request<{ documents: StoredDocument[] }>("/api/v1/documents"),
         apiClient.request<{ traps: ClassTrapItem[] }>(
           `/api/v1/novel/class-traps?courseId=${courseId}`
         ),
+        getCourseTopics(courseId),
       ]);
       setDocuments(docRes.documents);
       setSelectedDocId((prev) => {
@@ -111,6 +114,18 @@ export default function TutorScreen() {
         return docRes.documents[0]?.documentId ?? null;
       });
       setClassTraps(trapRes.traps ?? []);
+      const extraTopics = (topicsRes.topics ?? []).map((tp) => ({
+        c: tp.courseId,
+        t: tp.topicId,
+        label: tp.title,
+      }));
+      const merged = [...DEFAULT_TOPIC_OPTIONS];
+      for (const item of extraTopics) {
+        if (!merged.some((m) => m.t === item.t)) {
+          merged.push(item);
+        }
+      }
+      setTopicOptions(merged);
     } catch {
       // ignore quietly
     }
@@ -583,7 +598,7 @@ export default function TutorScreen() {
       >
         <Text style={[styles.label, { color: palette.textMuted }]}>ACTIVE SUBJECT CONTEXT</Text>
         <View style={styles.chipRow}>
-          {TOPIC_OPTIONS.map((item) => {
+          {topicOptions.map((item) => {
             const active = topicId === item.t;
             return (
               <Pressable
