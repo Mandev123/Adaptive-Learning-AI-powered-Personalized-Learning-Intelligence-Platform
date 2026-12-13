@@ -1,0 +1,172 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all access by default (Section 11.1 Security Controls)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function userRole() {
+      return isAuthenticated() && request.auth.token.role != null
+        ? request.auth.token.role
+        : 'student';
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && userRole() == 'admin';
+    }
+
+    function isTeacher() {
+      return isAuthenticated() && userRole() == 'teacher';
+    }
+
+    function teachesCourse(courseId) {
+      return isTeacher()
+        && request.auth.token.assignedCourseIds != null
+        && courseId in request.auth.token.assignedCourseIds;
+    }
+
+    // D1: Users
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.role == 'student'
+        && request.resource.data.uid == uid;
+      allow update: if (
+        isOwner(uid)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid
+      ) || isAdmin();
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // D2: Courses, Enrollments, Lessons, Topics, TopicEdges
+    match /courses/{courseId} {
+      allow read: if isAuthenticated() && (
+        resource.data.isPublished == true || teachesCourse(courseId) || isAdmin()
+      );
+      allow write: if teachesCourse(courseId) || isAdmin();
+    }
+
+    match /enrollments/{enrollmentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid
+        || teachesCourse(resource.data.courseId)
+        || isAdmin()
+      );
+      allow write: if teachesCourse(request.resource.data.courseId) || isAdmin();
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if isAuthenticated();
+      allow write: if teachesCourse(request.resource.data.courseId) || isAdmin();
+
+      // Legacy subcollection compatibility for flashcards
+      match /flashcards/{cardId} {
+        allow read: if isAuthenticated();
+        allow write: if isTeacher() || isAdmin();
+      }
+    }
+
+    match /topics/{topicId} {
+      allow read: if isAuthenticated();
+      allow write: if teachesCourse(request.resource.data.courseId) || isAdmin();
+    }
+
+    match /topicEdges/{edgeId} {
+      allow read: if isAuthenticated();
+      allow write: if teachesCourse(request.resource.data.courseId) || isAdmin();
+    }
+
+    // D5: Assessment Questions — answer keys never exposed directly to students;
+    // FastAPI backend (Admin SDK) serves sanitized prompts & performs server-side scoring.
+    match /questions/{questionId} {
+      allow read: if teachesCourse(resource.data.courseId) || isAdmin();
+      allow write: if teachesCourse(request.resource.data.courseId) || isAdmin();
+    }
+
+    // D3: Learning Events (immutable log; server-authoritative writes)
+    match /learningEvents/{eventId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid || isAdmin()
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /assessmentAttempts/{attemptId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid
+        || teachesCourse(resource.data.courseId)
+        || isAdmin()
+      );
+      allow write: if false;
+    }
+
+    // D4: Student Digital Twin & Mastery Records
+    match /studentTwins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /masteryRecords/{recordId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid || isAdmin()
+      );
+      allow write: if false;
+    }
+
+    // D6: Revision Schedules & Study Plans
+    match /revisionSchedules/{scheduleId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid || isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /studyPlans/{planId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid || isAdmin()
+      );
+      allow write: if false;
+    }
+
+    // D7: Documents, DocumentChunks & AI Generations
+    match /documents/{documentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid
+        || resource.data.visibility == 'course'
+        || teachesCourse(resource.data.courseId)
+        || isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /documentChunks/{chunkId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid
+        || resource.data.visibility == 'course'
+        || teachesCourse(resource.data.courseId)
+        || isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /aiGenerations/{generationId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid
+        || teachesCourse(resource.data.courseId)
+        || isAdmin()
+      );
+      allow write: if teachesCourse(request.resource.data.courseId) || isAdmin();
+    }
+  }
+}

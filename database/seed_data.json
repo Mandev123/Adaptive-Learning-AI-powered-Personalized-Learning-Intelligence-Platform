@@ -1,0 +1,1870 @@
+{
+  "isSampleData": true,
+  "sampleNotice": "Synthetic curriculum and demo profiles for local development and evaluation. Do not treat as real student analytics.",
+  "users": [
+    {
+      "uid": "student_demo_1",
+      "email": "mandev@learnmind.edu",
+      "displayName": "Mandev",
+      "role": "student",
+      "assignedCourseIds": [],
+      "preferences": {
+        "collectConfidence": true,
+        "explanationLevel": "intermediate",
+        "dailyGoalMinutes": 45
+      },
+      "consent": {
+        "analytics": true,
+        "researchExport": false,
+        "updatedAt": "2026-12-09T00:00:00Z"
+      }
+    },
+    {
+      "uid": "student_demo_2",
+      "email": "samir@learnmind.edu",
+      "displayName": "Samir",
+      "role": "student",
+      "assignedCourseIds": [],
+      "preferences": {
+        "collectConfidence": true,
+        "explanationLevel": "beginner",
+        "dailyGoalMinutes": 30
+      },
+      "consent": {
+        "analytics": true,
+        "researchExport": false,
+        "updatedAt": "2026-12-09T00:00:00Z"
+      }
+    },
+    {
+      "uid": "teacher_demo_1",
+      "email": "nityanand.sarma@learnmind.edu",
+      "displayName": "Prof. Nityanand Sarma",
+      "role": "teacher",
+      "assignedCourseIds": ["course_networks", "course_cs_ai", "course_databases"],
+      "preferences": {
+        "collectConfidence": false,
+        "explanationLevel": "advanced",
+        "dailyGoalMinutes": 30
+      },
+      "consent": {
+        "analytics": true,
+        "researchExport": false,
+        "updatedAt": "2026-12-09T00:00:00Z"
+      }
+    },
+    {
+      "uid": "teacher_demo_2",
+      "email": "sarat.saharia@learnmind.edu",
+      "displayName": "Prof. Sarat Saharia",
+      "role": "teacher",
+      "assignedCourseIds": ["course_networks", "course_cs_ai", "course_databases", "course_calculus_la"],
+      "preferences": {
+        "collectConfidence": false,
+        "explanationLevel": "advanced",
+        "dailyGoalMinutes": 30
+      },
+      "consent": {
+        "analytics": true,
+        "researchExport": false,
+        "updatedAt": "2026-12-09T00:00:00Z"
+      }
+    },
+    {
+      "uid": "admin_demo_1",
+      "email": "admin@learnmind.edu",
+      "displayName": "Admin",
+      "role": "admin",
+      "assignedCourseIds": ["course_networks", "course_cs_ai", "course_rn_basics", "course_databases", "course_calculus_la"],
+      "preferences": {
+        "collectConfidence": false,
+        "explanationLevel": "advanced",
+        "dailyGoalMinutes": 30
+      },
+      "consent": {
+        "analytics": true,
+        "researchExport": false,
+        "updatedAt": "2026-12-09T00:00:00Z"
+      }
+    }
+  ],
+  "courses": [
+    {
+      "courseId": "course_networks",
+      "title": "Computer Networks",
+      "description": "Core networking principles from OSI/TCP-IP foundations and CIDR subnetting to routing, congestion control, security, and cloud SDN.",
+      "subject": "Computer Networks",
+      "difficulty": "Intermediate",
+      "isPublished": true,
+      "isSampleData": true,
+      "ownerUid": "teacher_demo_1"
+    },
+    {
+      "courseId": "course_cs_ai",
+      "title": "CS, AI & Deep Learning",
+      "description": "Branching computer science & AI track from Programming and Math/Data Structures to Algorithms, Machine Learning, Deep Learning, and RAG.",
+      "subject": "Artificial Intelligence",
+      "difficulty": "Intermediate",
+      "isPublished": true,
+      "isSampleData": true,
+      "ownerUid": "teacher_demo_1"
+    },
+    {
+      "courseId": "course_databases",
+      "title": "Database Systems & SQL",
+      "description": "Relational modeling branching into SQL querying, normalization, B-Tree indexing, ACID transactions, and distributed sharding.",
+      "subject": "Database Systems",
+      "difficulty": "Intermediate",
+      "isPublished": true,
+      "isSampleData": true,
+      "ownerUid": "teacher_demo_1"
+    },
+    {
+      "courseId": "course_calculus_la",
+      "title": "Math for AI: Calculus & Linear Algebra",
+      "description": "Vectors and matrices branching into SVD/eigen-decomposition, multivariable gradients, convex optimization, and Bayesian inference.",
+      "subject": "Mathematics for AI",
+      "difficulty": "Intermediate",
+      "isPublished": true,
+      "isSampleData": true,
+      "ownerUid": "admin_demo_1"
+    },
+    {
+      "courseId": "course_rn_basics",
+      "title": "React Native & Mobile Systems",
+      "description": "Cross-platform mobile engineering branching into Expo Router state architecture, offline idempotent sync, and adaptive telemetry.",
+      "subject": "Mobile Engineering",
+      "difficulty": "Beginner",
+      "isPublished": true,
+      "isSampleData": true,
+      "ownerUid": "admin_demo_1"
+    }
+  ],
+  "enrollments": [
+    { "enrollmentId": "enr_1", "uid": "student_demo_1", "courseId": "course_networks", "roleInCourse": "student" },
+    { "enrollmentId": "enr_2", "uid": "student_demo_1", "courseId": "course_cs_ai", "roleInCourse": "student" },
+    { "enrollmentId": "enr_3", "uid": "student_demo_1", "courseId": "course_rn_basics", "roleInCourse": "student" },
+    { "enrollmentId": "enr_5", "uid": "student_demo_1", "courseId": "course_databases", "roleInCourse": "student" },
+    { "enrollmentId": "enr_6", "uid": "student_demo_1", "courseId": "course_calculus_la", "roleInCourse": "student" },
+    { "enrollmentId": "enr_4", "uid": "student_demo_2", "courseId": "course_networks", "roleInCourse": "student" }
+  ],
+  "topics": [
+    {
+      "topicId": "topic_net_fundamentals",
+      "courseId": "course_networks",
+      "title": "Networking Fundamentals",
+      "description": "OSI and TCP/IP layers, packet switching, latency, bandwidth, and encapsulation.",
+      "order": 1,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 15,
+      "bkt": { "prior": 0.35, "transit": 0.20, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_tcp_ip",
+      "courseId": "course_networks",
+      "title": "TCP/IP Protocol Suite",
+      "description": "Three-way handshake, reliable byte streams, ports, UDP vs TCP tradeoffs.",
+      "order": 2,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 18,
+      "bkt": { "prior": 0.30, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_ip_subnetting",
+      "courseId": "course_networks",
+      "title": "IP Addressing & CIDR Subnetting",
+      "description": "IPv4 CIDR notation, subnet masks, network/broadcast addresses, and host ranges.",
+      "order": 3,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 15,
+      "bkt": { "prior": 0.25, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_routing_algorithms",
+      "courseId": "course_networks",
+      "title": "Routing Algorithms",
+      "description": "Link-state (Dijkstra), distance-vector (Bellman-Ford), and autonomous system routing.",
+      "order": 4,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 20,
+      "bkt": { "prior": 0.22, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_tcp_congestion",
+      "courseId": "course_networks",
+      "title": "TCP Congestion Control",
+      "description": "Slow start, congestion avoidance, AIMD, cwnd, and packet loss signals.",
+      "order": 5,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 20,
+      "bkt": { "prior": 0.20, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_net_security",
+      "courseId": "course_networks",
+      "title": "Network Security",
+      "description": "TLS handshakes, symmetric vs asymmetric encryption, firewalls, and zero-trust basics.",
+      "order": 6,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 18,
+      "bkt": { "prior": 0.25, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_cloud_sdn",
+      "courseId": "course_networks",
+      "title": "SDN & Cloud Networking",
+      "description": "Software-defined control planes, VPC routing tables, and zero-trust service meshes.",
+      "order": 7,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 22,
+      "bkt": { "prior": 0.20, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_prog_fundamentals",
+      "courseId": "course_cs_ai",
+      "title": "Programming Fundamentals",
+      "description": "Variables, control flow, functions, recursion, and modular decomposition.",
+      "order": 1,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 15,
+      "bkt": { "prior": 0.40, "transit": 0.22, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_data_structures",
+      "courseId": "course_cs_ai",
+      "title": "Data Structures",
+      "description": "Arrays, hash maps, stacks, queues, trees, and graphs with Big-O tradeoffs.",
+      "order": 2,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 20,
+      "bkt": { "prior": 0.28, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_prob_stats_ai",
+      "courseId": "course_cs_ai",
+      "title": "Probability & Statistical Modeling",
+      "description": "Conditional probability, Bayes rule, expectation, variance, and likelihood estimation.",
+      "order": 3,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 20,
+      "bkt": { "prior": 0.26, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_algorithms",
+      "courseId": "course_cs_ai",
+      "title": "Algorithms",
+      "description": "Sorting, graph traversal (BFS/DFS), dynamic programming, and greedy strategies.",
+      "order": 4,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 25,
+      "bkt": { "prior": 0.22, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_machine_learning",
+      "courseId": "course_cs_ai",
+      "title": "Machine Learning",
+      "description": "Supervised vs unsupervised learning, bias-variance tradeoff, cross-validation, and gradient descent.",
+      "order": 5,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 25,
+      "bkt": { "prior": 0.20, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_deep_learning",
+      "courseId": "course_cs_ai",
+      "title": "Deep Learning",
+      "description": "Neural networks, backpropagation, activation functions, and regularization.",
+      "order": 6,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 25,
+      "bkt": { "prior": 0.18, "transit": 0.15, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_rag_nlp",
+      "courseId": "course_cs_ai",
+      "title": "NLP & RAG Systems",
+      "description": "Chunking, embeddings, semantic retrieval, citation grounding, and prompt-injection defense.",
+      "order": 7,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 22,
+      "bkt": { "prior": 0.20, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_db_relational",
+      "courseId": "course_databases",
+      "title": "Relational Data Modeling",
+      "description": "Entities, primary/foreign keys, schemas, and ER-to-table mapping.",
+      "order": 1,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 15,
+      "bkt": { "prior": 0.35, "transit": 0.20, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_db_sql",
+      "courseId": "course_databases",
+      "title": "SQL Querying & Joins",
+      "description": "SELECT projections, INNER/LEFT JOINs, GROUP BY aggregations, and CTEs.",
+      "order": 2,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 18,
+      "bkt": { "prior": 0.30, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_db_normalization",
+      "courseId": "course_databases",
+      "title": "Normalization & Integrity",
+      "description": "1NF, 2NF, 3NF, BCNF, functional dependencies, and anomaly prevention.",
+      "order": 3,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 18,
+      "bkt": { "prior": 0.25, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_db_indexing",
+      "courseId": "course_databases",
+      "title": "Indexing & B-Tree Internals",
+      "description": "B+ trees, composite index column order, covering indexes, and query plans.",
+      "order": 4,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 20,
+      "bkt": { "prior": 0.22, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_db_transactions",
+      "courseId": "course_databases",
+      "title": "Transactions & ACID Concurrency",
+      "description": "Atomicity, isolation levels, MVCC, deadlocks, and optimistic locking.",
+      "order": 5,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 22,
+      "bkt": { "prior": 0.20, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_db_distributed",
+      "courseId": "course_databases",
+      "title": "Distributed DBs & Sharding",
+      "description": "Partition keys, replication lag, CAP theorem tradeoffs, and consensus.",
+      "order": 6,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 24,
+      "bkt": { "prior": 0.18, "transit": 0.15, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_math_vectors",
+      "courseId": "course_calculus_la",
+      "title": "Vectors, Matrices & Spaces",
+      "description": "Dot products, linear transformations, rank, orthogonality, and projections.",
+      "order": 1,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 16,
+      "bkt": { "prior": 0.34, "transit": 0.20, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_math_eigen",
+      "courseId": "course_calculus_la",
+      "title": "Eigenvalues & SVD",
+      "description": "Spectral decomposition, PCA dimensionality reduction, and singular values.",
+      "order": 2,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 20,
+      "bkt": { "prior": 0.24, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_math_gradients",
+      "courseId": "course_calculus_la",
+      "title": "Gradients & Jacobians",
+      "description": "Partial derivatives, chain rule in vector spaces, and directional derivatives.",
+      "order": 3,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 20,
+      "bkt": { "prior": 0.25, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_math_bayes",
+      "courseId": "course_calculus_la",
+      "title": "Bayesian Inference & Distributions",
+      "description": "Prior/posterior updates, Gaussian models, and MLE vs MAP estimation.",
+      "order": 4,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 20,
+      "bkt": { "prior": 0.24, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_math_opt",
+      "courseId": "course_calculus_la",
+      "title": "Convex Optimization & SGD",
+      "description": "Loss landscapes, learning rates, momentum, and Hessian conditioning.",
+      "order": 5,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 22,
+      "bkt": { "prior": 0.20, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_rn_basics",
+      "courseId": "course_rn_basics",
+      "title": "React Native Basics",
+      "description": "Core View/Text/Pressable components, Flexbox layout, state hooks, and component reuse.",
+      "order": 1,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 15,
+      "bkt": { "prior": 0.40, "transit": 0.20, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_rn_navigation",
+      "courseId": "course_rn_basics",
+      "title": "Expo Router & State Architecture",
+      "description": "File-based routes, tab/stack navigation, context providers, and typed API clients.",
+      "order": 2,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 18,
+      "bkt": { "prior": 0.28, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_rn_offline_sync",
+      "courseId": "course_rn_basics",
+      "title": "Offline Queue & Idempotent Sync",
+      "description": "AsyncStorage event buffering, idempotency keys, and retry-safe telemetry.",
+      "order": 3,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 18,
+      "bkt": { "prior": 0.25, "transit": 0.18, "guess": 0.20, "slip": 0.10 }
+    },
+    {
+      "topicId": "topic_rn_telemetry",
+      "courseId": "course_rn_basics",
+      "title": "Adaptive Mobile UX & Accessibility",
+      "description": "Screen-reader labels, loading/error/offline states, and ethical UX design.",
+      "order": 4,
+      "masteryThreshold": 0.75,
+      "estimatedMinutes": 16,
+      "bkt": { "prior": 0.22, "transit": 0.16, "guess": 0.20, "slip": 0.10 }
+    }
+  ],
+  "topicEdges": [
+    { "edgeId": "edge_net_1", "courseId": "course_networks", "fromTopicId": "topic_net_fundamentals", "toTopicId": "topic_tcp_ip", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_net_2", "courseId": "course_networks", "fromTopicId": "topic_net_fundamentals", "toTopicId": "topic_ip_subnetting", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_net_3", "courseId": "course_networks", "fromTopicId": "topic_ip_subnetting", "toTopicId": "topic_routing_algorithms", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_net_3b", "courseId": "course_networks", "fromTopicId": "topic_tcp_ip", "toTopicId": "topic_routing_algorithms", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_net_4", "courseId": "course_networks", "fromTopicId": "topic_tcp_ip", "toTopicId": "topic_tcp_congestion", "relationType": "prerequisite", "minMasteryThreshold": 0.75 },
+    { "edgeId": "edge_net_5", "courseId": "course_networks", "fromTopicId": "topic_tcp_ip", "toTopicId": "topic_net_security", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_net_6", "courseId": "course_networks", "fromTopicId": "topic_routing_algorithms", "toTopicId": "topic_cloud_sdn", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_net_7", "courseId": "course_networks", "fromTopicId": "topic_net_security", "toTopicId": "topic_cloud_sdn", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+
+    { "edgeId": "edge_cs_1", "courseId": "course_cs_ai", "fromTopicId": "topic_prog_fundamentals", "toTopicId": "topic_data_structures", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_cs_1b", "courseId": "course_cs_ai", "fromTopicId": "topic_prog_fundamentals", "toTopicId": "topic_prob_stats_ai", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_cs_2", "courseId": "course_cs_ai", "fromTopicId": "topic_data_structures", "toTopicId": "topic_algorithms", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_cs_3", "courseId": "course_cs_ai", "fromTopicId": "topic_algorithms", "toTopicId": "topic_machine_learning", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_cs_3b", "courseId": "course_cs_ai", "fromTopicId": "topic_prob_stats_ai", "toTopicId": "topic_machine_learning", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_cs_4", "courseId": "course_cs_ai", "fromTopicId": "topic_machine_learning", "toTopicId": "topic_deep_learning", "relationType": "prerequisite", "minMasteryThreshold": 0.75 },
+    { "edgeId": "edge_cs_5", "courseId": "course_cs_ai", "fromTopicId": "topic_machine_learning", "toTopicId": "topic_rag_nlp", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+
+    { "edgeId": "edge_db_1", "courseId": "course_databases", "fromTopicId": "topic_db_relational", "toTopicId": "topic_db_sql", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_db_2", "courseId": "course_databases", "fromTopicId": "topic_db_relational", "toTopicId": "topic_db_normalization", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_db_3", "courseId": "course_databases", "fromTopicId": "topic_db_sql", "toTopicId": "topic_db_indexing", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_db_4", "courseId": "course_databases", "fromTopicId": "topic_db_sql", "toTopicId": "topic_db_transactions", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_db_5", "courseId": "course_databases", "fromTopicId": "topic_db_normalization", "toTopicId": "topic_db_transactions", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_db_6", "courseId": "course_databases", "fromTopicId": "topic_db_indexing", "toTopicId": "topic_db_distributed", "relationType": "prerequisite", "minMasteryThreshold": 0.75 },
+    { "edgeId": "edge_db_7", "courseId": "course_databases", "fromTopicId": "topic_db_transactions", "toTopicId": "topic_db_distributed", "relationType": "prerequisite", "minMasteryThreshold": 0.75 },
+
+    { "edgeId": "edge_math_1", "courseId": "course_calculus_la", "fromTopicId": "topic_math_vectors", "toTopicId": "topic_math_eigen", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_math_2", "courseId": "course_calculus_la", "fromTopicId": "topic_math_vectors", "toTopicId": "topic_math_gradients", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_math_3", "courseId": "course_calculus_la", "fromTopicId": "topic_math_vectors", "toTopicId": "topic_math_bayes", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_math_4", "courseId": "course_calculus_la", "fromTopicId": "topic_math_gradients", "toTopicId": "topic_math_opt", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_math_5", "courseId": "course_calculus_la", "fromTopicId": "topic_math_eigen", "toTopicId": "topic_math_opt", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+
+    { "edgeId": "edge_rn_1", "courseId": "course_rn_basics", "fromTopicId": "topic_rn_basics", "toTopicId": "topic_rn_navigation", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_rn_2", "courseId": "course_rn_basics", "fromTopicId": "topic_rn_basics", "toTopicId": "topic_rn_offline_sync", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_rn_3", "courseId": "course_rn_basics", "fromTopicId": "topic_rn_navigation", "toTopicId": "topic_rn_telemetry", "relationType": "prerequisite", "minMasteryThreshold": 0.70 },
+    { "edgeId": "edge_rn_4", "courseId": "course_rn_basics", "fromTopicId": "topic_rn_offline_sync", "toTopicId": "topic_rn_telemetry", "relationType": "prerequisite", "minMasteryThreshold": 0.70 }
+  ],
+  "lessons": [
+    {
+      "lessonId": "lesson_net_fundamentals",
+      "courseId": "course_networks",
+      "topicId": "topic_net_fundamentals",
+      "title": "Networking Fundamentals & Layered Models",
+      "description": "Understand packet switching, OSI vs TCP/IP layers, and encapsulation.",
+      "difficulty": "Beginner",
+      "subject": "Computer Networks",
+      "estimatedMinutes": 15,
+      "order": 1,
+      "contentMarkdown": "### Why Layered Architecture?\nComputer networks split communication into modular layers so protocols can evolve independently. In the TCP/IP model, data flows down through Application, Transport, Internet, and Link layers.\n\n### Encapsulation\nEach layer wraps the upper-layer payload with its own header (and sometimes trailer). At the destination, each layer strips and interprets its corresponding header.\n\n### Key Metrics\n- **Bandwidth / Throughput**: Bits transmitted per second.\n- **Propagation Delay**: Time for a signal to travel across the medium.\n- **RTT (Round-Trip Time)**: Time for a packet to travel to the destination and return.",
+      "checkpoints": [
+        "Explain why TCP/IP separates transport concerns from physical link concerns.",
+        "Trace how an HTTP message is encapsulated down to an Ethernet frame."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_tcp_ip",
+      "courseId": "course_networks",
+      "topicId": "topic_tcp_ip",
+      "title": "TCP/IP & Reliable Transport",
+      "description": "Master the TCP 3-way handshake, sequence numbers, ACKs, and UDP comparison.",
+      "difficulty": "Intermediate",
+      "subject": "Computer Networks",
+      "estimatedMinutes": 18,
+      "order": 2,
+      "contentMarkdown": "### Connection-Oriented Reliability\nTCP establishes state before exchanging application bytes using a **3-way handshake**: `SYN` -> `SYN-ACK` -> `ACK`.\n\n### Flow Control vs Reliability\n- **Sequence & ACK numbers** detect lost or reordered segments.\n- **Receive window (`rwnd`)** prevents a fast sender from overwhelming a slow receiver.\n- **UDP** skips connection setup and retransmission, trading reliability for low latency in DNS or real-time media.",
+      "checkpoints": [
+        "List the three packets exchanged during a TCP connection setup.",
+        "Explain when UDP is preferred over TCP."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_ip_subnetting",
+      "courseId": "course_networks",
+      "topicId": "topic_ip_subnetting",
+      "title": "CIDR Notation & IP Subnetting",
+      "description": "Calculate subnet masks, network prefixes, and usable host counts quickly.",
+      "difficulty": "Intermediate",
+      "subject": "Computer Networks",
+      "estimatedMinutes": 15,
+      "order": 3,
+      "contentMarkdown": "### CIDR Prefix Notation\nAn IPv4 address has 32 bits. In `192.168.10.0/26`, the `/26` prefix reserves 26 bits for the network and leaves `32 - 26 = 6` bits for hosts.\n\n### Calculating Host Capacity\nWith $h$ host bits, there are $2^h$ total addresses and $2^h - 2$ usable host addresses (reserving the all-zeros network address and all-ones broadcast address). For `/26`: $2^6 - 2 = 62$ usable hosts.\n\n### Block Size Shortcut\nIn the active octet, block size = $256 - \\text{mask octet}$. For `/26` (`255.255.255.192`), block size is $256 - 192 = 64$.",
+      "checkpoints": [
+        "Compute the usable host count for a /27 IPv4 subnet.",
+        "Identify the network and broadcast addresses for 10.0.4.70/26."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_routing",
+      "courseId": "course_networks",
+      "topicId": "topic_routing_algorithms",
+      "title": "Routing Algorithms: Link-State & Distance-Vector",
+      "description": "Compare Dijkstra link-state routing with Bellman-Ford distance-vector protocols.",
+      "difficulty": "Advanced",
+      "subject": "Computer Networks",
+      "estimatedMinutes": 20,
+      "order": 4,
+      "contentMarkdown": "### Forwarding vs Routing\n- **Forwarding** moves an arriving packet from an input link to an output link using a local forwarding table.\n- **Routing** computes end-to-end paths across the network graph.\n\n### Link-State (OSPF)\nEvery router floods link costs to all routers and independently runs **Dijkstra's algorithm** to find shortest-path trees.\n\n### Distance-Vector (RIP)\nRouters share distance estimates only with immediate neighbors and iteratively update tables via **Bellman-Ford**.",
+      "checkpoints": [
+        "Contrast global topology visibility in link-state vs neighbor-only updates in distance-vector."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_tcp_congestion",
+      "courseId": "course_networks",
+      "topicId": "topic_tcp_congestion",
+      "title": "TCP Congestion Control (Slow Start & AIMD)",
+      "description": "Understand cwnd, ssthresh, congestion avoidance, and fast recovery.",
+      "difficulty": "Advanced",
+      "subject": "Computer Networks",
+      "estimatedMinutes": 20,
+      "order": 5,
+      "contentMarkdown": "### Why Congestion Control?\nFlow control protects the receiver (`rwnd`); congestion control protects the shared network (`cwnd`). The sender limits in-flight data to `min(cwnd, rwnd)`.\n\n### Core Phases\n1. **Slow Start**: `cwnd` doubles every RTT (exponential growth) until reaching `ssthresh` or loss.\n2. **Congestion Avoidance (AIMD)**: Additive increase (+1 MSS per RTT) and multiplicative decrease (halve `cwnd` on triple duplicate ACK).\n3. **Timeout**: Severe congestion signal; reset `ssthresh = cwnd / 2` and `cwnd = 1 MSS`.",
+      "checkpoints": [
+        "Explain why TCP uses multiplicative decrease on packet loss.",
+        "Distinguish timeout loss from triple duplicate ACK recovery."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_prog_fundamentals",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_prog_fundamentals",
+      "title": "Programming Fundamentals & Modularity",
+      "description": "Build rock-solid foundations in functions, recursion, and clean state transitions.",
+      "difficulty": "Beginner",
+      "subject": "Computer Science",
+      "estimatedMinutes": 15,
+      "order": 1,
+      "contentMarkdown": "### Functions & Contracts\nA well-designed function takes explicit inputs, avoids hidden side effects, and returns predictable outputs.\n\n### Recursion Essentials\nEvery recursive function requires a **base case** that terminates recursion and a **recursive step** that strictly reduces the problem size.",
+      "checkpoints": [
+        "Identify base case and inductive step in a recursive binary search."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_data_structures",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_data_structures",
+      "title": "Core Data Structures & Complexity",
+      "description": "Choose between arrays, hash tables, trees, and graphs using time/space tradeoffs.",
+      "difficulty": "Intermediate",
+      "subject": "Computer Science",
+      "estimatedMinutes": 20,
+      "order": 2,
+      "contentMarkdown": "### Choosing the Right Structure\n- **Hash Map**: $O(1)$ average lookup/insert by key.\n- **Stack / Queue**: $O(1)$ LIFO / FIFO ordering for DFS and BFS.\n- **Adjacency List**: Space-efficient $O(V + E)$ representation for sparse prerequisite graphs.",
+      "checkpoints": [
+        "Explain why adjacency lists outperform matrices for sparse dependency graphs."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_algorithms",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_algorithms",
+      "title": "Graph & Optimization Algorithms",
+      "description": "Topological sorting, cycle detection, BFS/DFS, and dynamic programming.",
+      "difficulty": "Intermediate",
+      "subject": "Computer Science",
+      "estimatedMinutes": 25,
+      "order": 3,
+      "contentMarkdown": "### Topological Sort & Cycle Detection\nPrerequisite knowledge graphs must be **Directed Acyclic Graphs (DAGs)**. Kahn's algorithm or 3-color DFS detects cycles in $O(V + E)$ time so circular prerequisites cannot deadlock a learner's study path.",
+      "checkpoints": [
+        "Trace Kahn's in-degree algorithm on a 5-topic prerequisite chain."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_machine_learning",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_machine_learning",
+      "title": "Machine Learning & Probabilistic Tracing",
+      "description": "Generalization, cross-validation, Bayesian updates, and avoiding data leakage.",
+      "difficulty": "Advanced",
+      "subject": "Artificial Intelligence",
+      "estimatedMinutes": 25,
+      "order": 4,
+      "contentMarkdown": "### Preventing Student-Level Leakage\nWhen evaluating educational models (like Bayesian Knowledge Tracing), split train and test sets **by student**, never by randomly splitting responses from the same learner across both sets.\n\n### Bayesian Updates\nPosterior probability updates prior belief $P(L)$ using observed evidence likelihoods (guess $G$ and slip $S$).",
+      "checkpoints": [
+        "Explain why splitting educational datasets by response rather than by student causes leakage."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_deep_learning",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_deep_learning",
+      "title": "Deep Learning & Representation Learning",
+      "description": "Multi-layer perceptrons, backpropagation, embeddings, and generalization.",
+      "difficulty": "Advanced",
+      "subject": "Artificial Intelligence",
+      "estimatedMinutes": 25,
+      "order": 5,
+      "contentMarkdown": "### Embeddings & Retrieval\nDense vector representations capture semantic similarity between learner queries and authorized course chunks. In RAG systems, authorization checks must run **before** retrieval.",
+      "checkpoints": [
+        "Explain why retrieval authorization must occur before assembling LLM prompt context."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "react-native-basics",
+      "courseId": "course_rn_basics",
+      "topicId": "topic_rn_basics",
+      "title": "React Native Basics",
+      "description": "Build accessible mobile screens with Expo Router, state hooks, and offline queues.",
+      "difficulty": "Beginner",
+      "subject": "Mobile Engineering",
+      "estimatedMinutes": 15,
+      "order": 1,
+      "contentMarkdown": "### Declarative Mobile UI\nReact Native maps `<View>`, `<Text>`, and `<Pressable>` directly to native platform primitives. Expo Router provides file-based navigation across tabs and modal routes.\n\n### Offline-First Events\nMobile learners lose connectivity frequently. Attach a client-generated UUID `idempotencyKey` and `clientOccurredAt` timestamp to every learning event so retries never double-count mastery updates.",
+      "checkpoints": [
+        "Explain how an idempotencyKey prevents duplicate mastery updates during offline sync."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_net_security",
+      "courseId": "course_networks",
+      "topicId": "topic_net_security",
+      "title": "Network Security & TLS Handshakes",
+      "description": "Public-key exchange, TLS 1.3 session keys, firewalls, and zero-trust verification.",
+      "difficulty": "Intermediate",
+      "subject": "Computer Networks",
+      "estimatedMinutes": 18,
+      "order": 6,
+      "contentMarkdown": "### Securing Transport Channels\nTLS combines **asymmetric cryptography** (certificates & ECDHE key exchange) to authenticate endpoints and establish a shared secret, then switches to fast **symmetric AEAD ciphers** (AES-GCM/ChaCha20) for bulk traffic.",
+      "checkpoints": [
+        "Explain why TLS uses asymmetric keys for handshake and symmetric keys for payload encryption."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_cloud_sdn",
+      "courseId": "course_networks",
+      "topicId": "topic_cloud_sdn",
+      "title": "SDN & Cloud VPC Networking",
+      "description": "Separate control plane from data plane and enforce micro-segmented cloud policies.",
+      "difficulty": "Advanced",
+      "subject": "Computer Networks",
+      "estimatedMinutes": 22,
+      "order": 7,
+      "contentMarkdown": "### Control vs Data Plane\nSoftware-Defined Networking (SDN) centralizes route computation in a programmable controller while switches forward packets at line rate using flow tables.",
+      "checkpoints": [
+        "Contrast centralized SDN controllers with distributed OSPF route discovery."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_prob_stats_ai",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_prob_stats_ai",
+      "title": "Probability & Bayesian Thinking for AI",
+      "description": "Conditional probability, Bayes theorem, and likelihood estimation.",
+      "difficulty": "Intermediate",
+      "subject": "Artificial Intelligence",
+      "estimatedMinutes": 20,
+      "order": 3,
+      "contentMarkdown": "### Bayes Rule in Adaptive Systems\nBayesian Knowledge Tracing updates mastery belief $P(L)$ given observed correctness using $P(L \\mid \\text{obs}) \\propto P(\\text{obs} \\mid L) P(L)$.",
+      "checkpoints": [
+        "Compute a posterior mastery estimate given prior 0.3, slip 0.1, and guess 0.2."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_rag_nlp",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_rag_nlp",
+      "title": "NLP & Grounded RAG Systems",
+      "description": "Document chunking, authorization before retrieval, and citation verification.",
+      "difficulty": "Advanced",
+      "subject": "Artificial Intelligence",
+      "estimatedMinutes": 22,
+      "order": 7,
+      "contentMarkdown": "### Grounded Retrieval\nRAG systems split documents into verifiable chunks, filter strictly by user authorization **before** ranking, and require the tutor to disclose insufficient evidence rather than hallucinating.",
+      "checkpoints": [
+        "Explain why authorization filters must run prior to semantic retrieval."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_db_relational",
+      "courseId": "course_databases",
+      "topicId": "topic_db_relational",
+      "title": "Relational Modeling & Keys",
+      "description": "Entities, primary keys, foreign keys, and referential integrity.",
+      "difficulty": "Beginner",
+      "subject": "Database Systems",
+      "estimatedMinutes": 15,
+      "order": 1,
+      "contentMarkdown": "### Relations & Integrity\nA relational table stores tuples constrained by a **Primary Key** (unique, non-null) and **Foreign Keys** referencing parent entities.",
+      "checkpoints": [
+        "Distinguish natural keys from surrogate UUID primary keys."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_db_sql",
+      "courseId": "course_databases",
+      "topicId": "topic_db_sql",
+      "title": "SQL Joins & Aggregations",
+      "description": "INNER vs LEFT JOIN semantics, GROUP BY, HAVING, and CTEs.",
+      "difficulty": "Intermediate",
+      "subject": "Database Systems",
+      "estimatedMinutes": 18,
+      "order": 2,
+      "contentMarkdown": "### Join Semantics\n`INNER JOIN` returns matching rows from both tables; `LEFT JOIN` preserves all left-table rows and pads unmatched right columns with `NULL`.",
+      "checkpoints": [
+        "Write a query finding students who have zero assessment attempts using LEFT JOIN."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_db_normalization",
+      "courseId": "course_databases",
+      "topicId": "topic_db_normalization",
+      "title": "Normalization (1NF to BCNF)",
+      "description": "Eliminate update, insertion, and deletion anomalies with normal forms.",
+      "difficulty": "Intermediate",
+      "subject": "Database Systems",
+      "estimatedMinutes": 18,
+      "order": 3,
+      "contentMarkdown": "### Functional Dependencies\nIn **3NF**, every non-key attribute depends on the key, the whole key, and nothing but the key—preventing transitive duplication.",
+      "checkpoints": [
+        "Decompose a denormalized enrollment table into 3NF tables."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_db_indexing",
+      "courseId": "course_databases",
+      "topicId": "topic_db_indexing",
+      "title": "B-Tree Indexing & Query Plans",
+      "description": "Logarithmic lookups, composite index prefix order, and write amplification.",
+      "difficulty": "Advanced",
+      "subject": "Database Systems",
+      "estimatedMinutes": 20,
+      "order": 4,
+      "contentMarkdown": "### Balanced Search Trees\nB+ Trees keep leaf pages sorted for $O(\\log N)$ point lookups and fast range scans. A composite index `(course_id, occurred_at)` accelerates queries filtering on `course_id` first.",
+      "checkpoints": [
+        "Explain why an index on (a, b) helps `WHERE a = 1` but not `WHERE b = 2` alone."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_db_transactions",
+      "courseId": "course_databases",
+      "topicId": "topic_db_transactions",
+      "title": "Transactions & ACID Isolation",
+      "description": "Atomicity, Snapshot Isolation, MVCC, and deadlock prevention.",
+      "difficulty": "Advanced",
+      "subject": "Database Systems",
+      "estimatedMinutes": 22,
+      "order": 5,
+      "contentMarkdown": "### ACID Guarantees\n**Atomicity** ensures all-or-nothing commits; **Isolation** prevents dirty/non-repeatable reads via MVCC snapshots or locks.",
+      "checkpoints": [
+        "Compare Read Committed vs Serializable isolation under concurrent updates."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_db_distributed",
+      "courseId": "course_databases",
+      "topicId": "topic_db_distributed",
+      "title": "Distributed Databases & Sharding",
+      "description": "Consistent hashing, replication lag, and CAP theorem tradeoffs.",
+      "difficulty": "Advanced",
+      "subject": "Database Systems",
+      "estimatedMinutes": 24,
+      "order": 6,
+      "contentMarkdown": "### Scaling Beyond One Node\nHorizontal **sharding** partitions rows by shard key. Under a network partition (`P`), a distributed store trades off linearizable Consistency (`C`) vs Availability (`A`).",
+      "checkpoints": [
+        "Choose a shard key for a multi-tenant learning events table."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_math_vectors",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_vectors",
+      "title": "Vectors, Matrices & Dot Products",
+      "description": "Linear combinations, cosine similarity, matrix multiplication, and rank.",
+      "difficulty": "Beginner",
+      "subject": "Mathematics for AI",
+      "estimatedMinutes": 16,
+      "order": 1,
+      "contentMarkdown": "### Similarity in Embedding Spaces\nCosine similarity $\\frac{u \\cdot v}{\\|u\\|\\|v\\|}$ measures alignment between two document embedding vectors regardless of length.",
+      "checkpoints": [
+        "Compute the dot product and norm of two 3D feature vectors."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_math_eigen",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_eigen",
+      "title": "Eigenvalues & Singular Value Decomposition",
+      "description": "Principal directions of variance, PCA compression, and condition numbers.",
+      "difficulty": "Intermediate",
+      "subject": "Mathematics for AI",
+      "estimatedMinutes": 20,
+      "order": 2,
+      "contentMarkdown": "### SVD & Low-Rank Approximation\nAny matrix $A$ factors as $U \\Sigma V^T$, revealing principal singular directions and explaining ill-conditioned linear systems.",
+      "checkpoints": [
+        "Explain how keeping top-k singular values compresses high-dimensional features."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_math_gradients",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_gradients",
+      "title": "Multivariable Gradients & Chain Rule",
+      "description": "Partial derivatives, Jacobians, and backpropagation through computation graphs.",
+      "difficulty": "Intermediate",
+      "subject": "Mathematics for AI",
+      "estimatedMinutes": 20,
+      "order": 3,
+      "contentMarkdown": "### Steepest Ascent & Backprop\nThe gradient $\\nabla f(x)$ points in the direction of steepest increase; gradient descent steps in $-\\nabla f(x)$.",
+      "checkpoints": [
+        "Apply the multivariable chain rule to a two-layer composite loss."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_math_bayes",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_bayes",
+      "title": "Bayesian Inference & Likelihood",
+      "description": "Priors, posteriors, conjugate updates, and uncertainty quantification.",
+      "difficulty": "Intermediate",
+      "subject": "Mathematics for AI",
+      "estimatedMinutes": 20,
+      "order": 4,
+      "contentMarkdown": "### Updating Beliefs with Data\nInstead of a single point estimate, Bayesian inference maintains a distribution over hypotheses and updates it sequentially as evidence arrives.",
+      "checkpoints": [
+        "Contrast Maximum Likelihood Estimation (MLE) with Maximum A Posteriori (MAP)."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_math_opt",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_opt",
+      "title": "Convex Optimization & SGD",
+      "description": "Learning rates, momentum, conditioning, and local minima.",
+      "difficulty": "Advanced",
+      "subject": "Mathematics for AI",
+      "estimatedMinutes": 22,
+      "order": 5,
+      "contentMarkdown": "### Convergence & Conditioning\nWhen the Hessian condition number is high, vanilla gradient descent oscillates across narrow valleys; momentum or adaptive step sizes accelerate convergence.",
+      "checkpoints": [
+        "Explain why too large a learning rate causes loss divergence."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_rn_navigation",
+      "courseId": "course_rn_basics",
+      "topicId": "topic_rn_navigation",
+      "title": "Expo Router & State Architecture",
+      "description": "Typed stack/tab routing, AuthContext, and resilient API clients.",
+      "difficulty": "Intermediate",
+      "subject": "Mobile Engineering",
+      "estimatedMinutes": 18,
+      "order": 2,
+      "contentMarkdown": "### File-Based Routing\nExpo Router maps `src/app/(tabs)/` to bottom tabs and `src/app/*.tsx` to stack routes with typed `useLocalSearchParams`.",
+      "checkpoints": [
+        "Separate tab navigation routes from modal detail routes in Expo Router."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_rn_offline_sync",
+      "courseId": "course_rn_basics",
+      "topicId": "topic_rn_offline_sync",
+      "title": "Offline Queue & Idempotent Sync",
+      "description": "Queue events in AsyncStorage and flush safely when connectivity returns.",
+      "difficulty": "Intermediate",
+      "subject": "Mobile Engineering",
+      "estimatedMinutes": 18,
+      "order": 3,
+      "contentMarkdown": "### Reliable Mobile Sync\nPersist queued learning events locally with `clientOccurredAt` and `idempotencyKey`, flushing on reconnect without duplicate mastery updates.",
+      "checkpoints": [
+        "Trace what happens when a flaky network retries the same event twice."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    },
+    {
+      "lessonId": "lesson_rn_telemetry",
+      "courseId": "course_rn_basics",
+      "topicId": "topic_rn_telemetry",
+      "title": "Adaptive Mobile UX & Accessibility",
+      "description": "Screen-reader labels, transparent AI estimates, and non-shaming UX.",
+      "difficulty": "Advanced",
+      "subject": "Mobile Engineering",
+      "estimatedMinutes": 16,
+      "order": 4,
+      "contentMarkdown": "### Ethical Adaptive UX\nShow model outputs as probabilistic estimates, provide loading/empty/error states, and avoid shaming learners with punitive streaks.",
+      "checkpoints": [
+        "List three accessibility and ethical UI rules from LEARNMIND AI Section 10."
+      ],
+      "isAIGenerated": false,
+      "isSampleData": true
+    }
+  ],
+  "questions": [
+    {
+      "questionId": "q_net_1",
+      "courseId": "course_networks",
+      "topicId": "topic_net_fundamentals",
+      "lessonId": "lesson_net_fundamentals",
+      "questionType": "mcq",
+      "prompt": "Which process wraps upper-layer data with a layer-specific header as packets move down the protocol stack?",
+      "options": ["Fragmentation", "Encapsulation", "Multiplexing", "Subnetting"],
+      "correctAnswer": "Encapsulation",
+      "explanation": "Each layer adds its own header during encapsulation when sending data down the stack.",
+      "difficulty": "Beginner",
+      "difficultyBand": "beginner",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_net_2",
+      "courseId": "course_networks",
+      "topicId": "topic_net_fundamentals",
+      "lessonId": "lesson_net_fundamentals",
+      "questionType": "true_false",
+      "prompt": "Round-Trip Time (RTT) measures the time for a packet to travel to a destination and for an acknowledgment to return.",
+      "options": ["True", "False"],
+      "correctAnswer": "True",
+      "explanation": "RTT includes both forward and return transit plus endpoint processing.",
+      "difficulty": "Beginner",
+      "difficultyBand": "beginner",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_tcp_1",
+      "courseId": "course_networks",
+      "topicId": "topic_tcp_ip",
+      "lessonId": "lesson_tcp_ip",
+      "questionType": "mcq",
+      "prompt": "What is the correct packet sequence for a standard TCP 3-way handshake?",
+      "options": [
+        "ACK -> SYN -> FIN",
+        "SYN -> SYN-ACK -> ACK",
+        "SYN -> ACK -> FIN-ACK",
+        "HELLO -> SYN -> ACK"
+      ],
+      "correctAnswer": "SYN -> SYN-ACK -> ACK",
+      "explanation": "Client sends SYN, server replies SYN-ACK, and client confirms with ACK.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "basic",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_tcp_2",
+      "courseId": "course_networks",
+      "topicId": "topic_tcp_ip",
+      "lessonId": "lesson_tcp_ip",
+      "questionType": "mcq",
+      "prompt": "Which transport protocol minimizes overhead for real-time voice or DNS queries without connection setup?",
+      "options": ["TCP", "UDP", "ICMP", "ARP"],
+      "correctAnswer": "UDP",
+      "explanation": "UDP is connectionless and avoids handshake and retransmission delays.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_sub_1",
+      "courseId": "course_networks",
+      "topicId": "topic_ip_subnetting",
+      "lessonId": "lesson_ip_subnetting",
+      "questionType": "mcq",
+      "prompt": "How many usable host IPv4 addresses are available in a /26 subnet?",
+      "options": ["30", "62", "64", "126"],
+      "correctAnswer": "62",
+      "explanation": "A /26 subnet has 6 host bits: 2^6 - 2 = 62 usable host addresses.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "basic",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_sub_2",
+      "courseId": "course_networks",
+      "topicId": "topic_ip_subnetting",
+      "lessonId": "lesson_ip_subnetting",
+      "questionType": "mcq",
+      "prompt": "What is the dotted-decimal subnet mask for a /26 CIDR prefix?",
+      "options": ["255.255.255.128", "255.255.255.192", "255.255.255.224", "255.255.255.240"],
+      "correctAnswer": "255.255.255.192",
+      "explanation": "26 ones leaves 2 ones in the fourth octet: 128 + 64 = 192.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_cong_1",
+      "courseId": "course_networks",
+      "topicId": "topic_tcp_congestion",
+      "lessonId": "lesson_tcp_congestion",
+      "questionType": "mcq",
+      "prompt": "During TCP Slow Start, how does the congestion window (cwnd) grow per RTT before loss or ssthresh?",
+      "options": [
+        "Linearly by 1 MSS",
+        "Exponentially (doubles each RTT)",
+        "Remains constant",
+        "Halves each RTT"
+      ],
+      "correctAnswer": "Exponentially (doubles each RTT)",
+      "explanation": "Each acknowledged segment increases cwnd by 1 MSS, doubling cwnd every RTT.",
+      "difficulty": "Advanced",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_cong_2",
+      "courseId": "course_networks",
+      "topicId": "topic_tcp_congestion",
+      "lessonId": "lesson_tcp_congestion",
+      "questionType": "mcq",
+      "prompt": "In AIMD congestion avoidance, what happens when a TCP sender detects 3 duplicate ACKs?",
+      "options": [
+        "cwnd doubles immediately",
+        "cwnd is reduced multiplicatively (typically halved)",
+        "The connection closes immediately",
+        "UDP fallback starts automatically"
+      ],
+      "correctAnswer": "cwnd is reduced multiplicatively (typically halved)",
+      "explanation": "AIMD stands for Additive Increase, Multiplicative Decrease.",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_prog_1",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_prog_fundamentals",
+      "lessonId": "lesson_prog_fundamentals",
+      "questionType": "mcq",
+      "prompt": "What prevents infinite recursion in a recursive function?",
+      "options": [
+        "A global counter",
+        "A reachable base case with strictly smaller subproblems",
+        "Using floating-point variables",
+        "Removing return statements"
+      ],
+      "correctAnswer": "A reachable base case with strictly smaller subproblems",
+      "explanation": "Every recursive call must progress toward a terminating base case.",
+      "difficulty": "Beginner",
+      "difficultyBand": "beginner",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_ds_1",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_data_structures",
+      "lessonId": "lesson_data_structures",
+      "questionType": "mcq",
+      "prompt": "Which data structure provides O(1) average-case key lookup?",
+      "options": ["Linked List", "Hash Map", "Binary Tree", "Adjacency Matrix"],
+      "correctAnswer": "Hash Map",
+      "explanation": "Hash maps index keys via a hash function for O(1) average lookup.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "basic",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_algo_1",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_algorithms",
+      "lessonId": "lesson_algorithms",
+      "questionType": "mcq",
+      "prompt": "Why must a prerequisite knowledge graph be a DAG (Directed Acyclic Graph)?",
+      "options": [
+        "Cycles make valid topological learning order impossible",
+        "DAGs require O(n^3) memory",
+        "Graphs with cycles cannot store labels",
+        "DAGs only support 2 nodes"
+      ],
+      "correctAnswer": "Cycles make valid topological learning order impossible",
+      "explanation": "A cycle creates a circular prerequisite where neither topic can be learned first.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_ml_1",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_machine_learning",
+      "lessonId": "lesson_machine_learning",
+      "questionType": "mcq",
+      "prompt": "To prevent data leakage when evaluating a Student Digital Twin model, how should train/test splits be constructed?",
+      "options": [
+        "Split randomly by individual quiz click",
+        "Split by student so no student appears in both train and test sets",
+        "Train on test labels directly",
+        "Keep only correct answers"
+      ],
+      "correctAnswer": "Split by student so no student appears in both train and test sets",
+      "explanation": "Student-level splitting prevents learner-specific patterns from leaking across splits.",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_rn_1",
+      "courseId": "course_rn_basics",
+      "topicId": "topic_rn_basics",
+      "lessonId": "react-native-basics",
+      "questionType": "mcq",
+      "prompt": "Why do offline learning events include a client-generated idempotencyKey?",
+      "options": [
+        "To compress images on Android",
+        "To ensure network retries do not double-count mastery updates",
+        "To bypass server authentication",
+        "To disable TypeScript checks"
+      ],
+      "correctAnswer": "To ensure network retries do not double-count mastery updates",
+      "explanation": "Idempotency keys let the backend safely deduplicate retried event submissions.",
+      "difficulty": "Beginner",
+      "difficultyBand": "beginner",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_routing_1",
+      "courseId": "course_networks",
+      "topicId": "topic_routing_algorithms",
+      "lessonId": "lesson_routing",
+      "questionType": "mcq",
+      "prompt": "Which shortest-path algorithm does a Link-State routing protocol like OSPF run independently at each router?",
+      "options": ["Bellman-Ford", "Dijkstra's algorithm", "Kruskal's algorithm", "QuickSort"],
+      "correctAnswer": "Dijkstra's algorithm",
+      "explanation": "OSPF floods link-state advertisements globally so every router runs Dijkstra on the full graph.",
+      "difficulty": "Advanced",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_sec_1",
+      "courseId": "course_networks",
+      "topicId": "topic_net_security",
+      "lessonId": "lesson_net_security",
+      "questionType": "mcq",
+      "prompt": "Why does TLS switch from asymmetric cryptography to symmetric AEAD encryption after the handshake?",
+      "options": [
+        "Symmetric encryption is orders of magnitude faster for bulk data",
+        "Asymmetric encryption cannot authenticate certificates",
+        "Symmetric keys never require randomness",
+        "TLS disables encryption after handshake"
+      ],
+      "correctAnswer": "Symmetric encryption is orders of magnitude faster for bulk data",
+      "explanation": "Asymmetric crypto authenticates and exchanges secrets; symmetric AEAD encrypts the session efficiently.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_sdn_1",
+      "courseId": "course_networks",
+      "topicId": "topic_cloud_sdn",
+      "lessonId": "lesson_cloud_sdn",
+      "questionType": "mcq",
+      "prompt": "In Software-Defined Networking (SDN), what is the primary separation of concerns?",
+      "options": [
+        "Separating DNS from HTTP",
+        "Separating the centralized control plane from the packet-forwarding data plane",
+        "Replacing IP addresses with MAC addresses",
+        "Removing routing tables from switches"
+      ],
+      "correctAnswer": "Separating the centralized control plane from the packet-forwarding data plane",
+      "explanation": "SDN controllers compute routing policies centrally while switches execute fast data-plane forwarding.",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_prob_1",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_prob_stats_ai",
+      "lessonId": "lesson_prob_stats_ai",
+      "questionType": "mcq",
+      "prompt": "In Bayes' theorem P(L|E) = P(E|L)P(L) / P(E), what does P(L) represent?",
+      "options": ["Posterior mastery", "Prior probability before observing evidence E", "Slip rate", "Loss gradient"],
+      "correctAnswer": "Prior probability before observing evidence E",
+      "explanation": "P(L) is the prior belief before incorporating the new observation E.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "basic",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_dl_1",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_deep_learning",
+      "lessonId": "lesson_deep_learning",
+      "questionType": "mcq",
+      "prompt": "In a RAG pipeline, when must document authorization checks be applied?",
+      "options": [
+        "Only after generating the final answer",
+        "Before or during chunk retrieval so unauthorized chunks are never exposed",
+        "Only on teacher accounts",
+        "Authorization is optional for embeddings"
+      ],
+      "correctAnswer": "Before or during chunk retrieval so unauthorized chunks are never exposed",
+      "explanation": "Authorizing before retrieval prevents private notes from leaking into LLM prompts or answers.",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_rag_1",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_rag_nlp",
+      "lessonId": "lesson_rag_nlp",
+      "questionType": "mcq",
+      "prompt": "What should a grounded RAG AI tutor do when retrieved course chunks have weak or zero relevance?",
+      "options": [
+        "Invent a plausible citation",
+        "Disclose that authorized evidence is insufficient to answer reliably",
+        "Query another student's private notes",
+        "Return a random quiz question"
+      ],
+      "correctAnswer": "Disclose that authorized evidence is insufficient to answer reliably",
+      "explanation": "Section 6.4 & 8.6 require disclosing insufficient evidence rather than hallucinating.",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_db_rel_1",
+      "courseId": "course_databases",
+      "topicId": "topic_db_relational",
+      "lessonId": "lesson_db_relational",
+      "questionType": "mcq",
+      "prompt": "Which constraint guarantees that every foreign key value matches an existing primary key in the referenced table?",
+      "options": ["Check constraint", "Referential integrity", "Denormalization", "Hash partitioning"],
+      "correctAnswer": "Referential integrity",
+      "explanation": "Foreign keys enforce referential integrity between child and parent relations.",
+      "difficulty": "Beginner",
+      "difficultyBand": "beginner",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_db_sql_1",
+      "courseId": "course_databases",
+      "topicId": "topic_db_sql",
+      "lessonId": "lesson_db_sql",
+      "questionType": "mcq",
+      "prompt": "Which join keeps all rows from the left table even when no matching row exists in the right table?",
+      "options": ["INNER JOIN", "LEFT JOIN", "CROSS JOIN", "INTERSECT"],
+      "correctAnswer": "LEFT JOIN",
+      "explanation": "LEFT JOIN retains every left-side row and fills unmatched right-side columns with NULL.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "basic",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_db_norm_1",
+      "courseId": "course_databases",
+      "topicId": "topic_db_normalization",
+      "lessonId": "lesson_db_normalization",
+      "questionType": "mcq",
+      "prompt": "Third Normal Form (3NF) specifically eliminates which type of dependency?",
+      "options": [
+        "Transitive dependencies of non-key attributes on candidate keys",
+        "Primary keys",
+        "Foreign key indexes",
+        "SQL joins"
+      ],
+      "correctAnswer": "Transitive dependencies of non-key attributes on candidate keys",
+      "explanation": "3NF removes transitive dependencies so non-key columns depend only on the key.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_db_idx_1",
+      "courseId": "course_databases",
+      "topicId": "topic_db_indexing",
+      "lessonId": "lesson_db_indexing",
+      "questionType": "mcq",
+      "prompt": "For a composite B-Tree index on (course_id, occurred_at), which filter benefits directly from the leftmost prefix rule?",
+      "options": [
+        "WHERE occurred_at > '2026-01-01'",
+        "WHERE course_id = 'course_networks'",
+        "WHERE LENGTH(title) > 5",
+        "ORDER BY RANDOM()"
+      ],
+      "correctAnswer": "WHERE course_id = 'course_networks'",
+      "explanation": "A B-Tree composite index is sorted first by its leading column course_id.",
+      "difficulty": "Advanced",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_db_tx_1",
+      "courseId": "course_databases",
+      "topicId": "topic_db_transactions",
+      "lessonId": "lesson_db_transactions",
+      "questionType": "mcq",
+      "prompt": "Which ACID property guarantees that a transaction either commits all changes or rolls back completely on failure?",
+      "options": ["Atomicity", "Durability", "Availability", "Sharding"],
+      "correctAnswer": "Atomicity",
+      "explanation": "Atomicity prevents partial writes when a transaction fails midway.",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_db_dist_1",
+      "courseId": "course_databases",
+      "topicId": "topic_db_distributed",
+      "lessonId": "lesson_db_distributed",
+      "questionType": "mcq",
+      "prompt": "According to the CAP theorem, when a network partition occurs in a distributed database, what must the system choose between?",
+      "options": [
+        "SQL and NoSQL",
+        "Linearizable Consistency and Availability",
+        "Indexes and Primary Keys",
+        "Encryption and Compression"
+      ],
+      "correctAnswer": "Linearizable Consistency and Availability",
+      "explanation": "During a partition (P), a distributed system chooses between Consistency (C) and Availability (A).",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_math_vec_1",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_vectors",
+      "lessonId": "lesson_math_vectors",
+      "questionType": "mcq",
+      "prompt": "If two non-zero embedding vectors have a dot product of 0, what is their geometric relationship?",
+      "options": ["Parallel", "Orthogonal (perpendicular)", "Identical", "Collinear"],
+      "correctAnswer": "Orthogonal (perpendicular)",
+      "explanation": "Zero dot product implies cos(theta) = 0, so the vectors are orthogonal.",
+      "difficulty": "Beginner",
+      "difficultyBand": "beginner",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_math_eig_1",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_eigen",
+      "lessonId": "lesson_math_eigen",
+      "questionType": "mcq",
+      "prompt": "Which decomposition factors any real matrix A into orthogonal matrices U, V and singular values Sigma?",
+      "options": ["QR only", "Singular Value Decomposition (SVD)", "LU without pivoting", "Fourier transform"],
+      "correctAnswer": "Singular Value Decomposition (SVD)",
+      "explanation": "SVD writes A = U Sigma V^T for any rectangular or square matrix.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_math_grad_1",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_gradients",
+      "lessonId": "lesson_math_gradients",
+      "questionType": "mcq",
+      "prompt": "In gradient descent, why do we step in the direction of -nabla f(x)?",
+      "options": [
+        "The gradient points in the direction of steepest ascent, so its negative is steepest descent",
+        "The gradient is always zero",
+        "It maximizes the loss function",
+        "It removes the learning rate"
+      ],
+      "correctAnswer": "The gradient points in the direction of steepest ascent, so its negative is steepest descent",
+      "explanation": "Stepping opposite to the gradient locally minimizes differentiable loss functions.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "basic",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_math_bayes_1",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_bayes",
+      "lessonId": "lesson_math_bayes",
+      "questionType": "mcq",
+      "prompt": "How does MAP estimation differ from Maximum Likelihood Estimation (MLE)?",
+      "options": [
+        "MAP incorporates a prior probability distribution over parameters",
+        "MAP ignores observed data",
+        "MLE requires neural networks",
+        "There is no difference"
+      ],
+      "correctAnswer": "MAP incorporates a prior probability distribution over parameters",
+      "explanation": "MAP maximizes posterior P(theta|data) proportional to P(data|theta)P(theta).",
+      "difficulty": "Intermediate",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_math_opt_1",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_opt",
+      "lessonId": "lesson_math_opt",
+      "questionType": "mcq",
+      "prompt": "What happens in gradient descent when the learning rate is set much larger than 2 / L (smoothness constant)?",
+      "options": [
+        "Optimization converges instantly",
+        "Updates overshoot the minimum and the loss can diverge",
+        "Weights freeze at zero",
+        "The Hessian becomes identity"
+      ],
+      "correctAnswer": "Updates overshoot the minimum and the loss can diverge",
+      "explanation": "Excessive step sizes overshoot the valley and cause oscillatory divergence.",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_rn_nav_1",
+      "courseId": "course_rn_basics",
+      "topicId": "topic_rn_navigation",
+      "lessonId": "lesson_rn_navigation",
+      "questionType": "mcq",
+      "prompt": "Where does Expo Router map files placed inside src/app/(tabs)/?",
+      "options": [
+        "Native C++ modules",
+        "Bottom tab navigation routes",
+        "SQLite tables",
+        "Firebase security rules"
+      ],
+      "correctAnswer": "Bottom tab navigation routes",
+      "explanation": "The (tabs) route group configures tab screens via _layout.tsx.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "basic",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_rn_sync_1",
+      "courseId": "course_rn_basics",
+      "topicId": "topic_rn_offline_sync",
+      "lessonId": "lesson_rn_offline_sync",
+      "questionType": "mcq",
+      "prompt": "Which two fields support accurate offline event ordering and deduplication on sync?",
+      "options": [
+        "clientOccurredAt and idempotencyKey",
+        "fontSize and colorScheme",
+        "bundleId and splashIcon",
+        "randomSeed and cssClass"
+      ],
+      "correctAnswer": "clientOccurredAt and idempotencyKey",
+      "explanation": "Section 7.3 specifies keeping client occurrence time separate from server receive time and deduplicating via idempotencyKey.",
+      "difficulty": "Intermediate",
+      "difficultyBand": "intermediate",
+      "status": "approved"
+    },
+    {
+      "questionId": "q_rn_tel_1",
+      "courseId": "course_rn_basics",
+      "topicId": "topic_rn_telemetry",
+      "lessonId": "lesson_rn_telemetry",
+      "questionType": "mcq",
+      "prompt": "According to LEARNMIND AI Section 10, how should Digital Twin mastery outputs be presented in the UI?",
+      "options": [
+        "As guaranteed final exam grades",
+        "As probabilistic estimates with explanations and alternative activity choices",
+        "Hidden from the student",
+        "With punitive streak penalties"
+      ],
+      "correctAnswer": "As probabilistic estimates with explanations and alternative activity choices",
+      "explanation": "Section 10 requires showing estimates (not exact truths), explaining recommendations, and avoiding shaming UX.",
+      "difficulty": "Advanced",
+      "difficultyBand": "advanced",
+      "status": "approved"
+    }
+  ],
+  "flashcards": [
+    {
+      "itemId": "fc_rn_1",
+      "lessonId": "react-native-basics",
+      "topicId": "topic_rn_basics",
+      "courseId": "course_rn_basics",
+      "question": "What is an IP address?",
+      "answer": "A logical address used to identify a device on a network.",
+      "difficulty": "Beginner",
+      "order": 1,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_rn_2",
+      "lessonId": "react-native-basics",
+      "topicId": "topic_tcp_ip",
+      "courseId": "course_networks",
+      "question": "What is TCP?",
+      "answer": "Transmission Control Protocol. It provides reliable, connection-oriented communication.",
+      "difficulty": "Intermediate",
+      "order": 2,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_rn_3",
+      "lessonId": "react-native-basics",
+      "topicId": "topic_ip_subnetting",
+      "courseId": "course_networks",
+      "question": "What is subnetting?",
+      "answer": "The process of dividing a network into smaller logical networks using CIDR prefixes and subnet masks.",
+      "difficulty": "Advanced",
+      "order": 3,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_cong_1",
+      "lessonId": "lesson_tcp_congestion",
+      "topicId": "topic_tcp_congestion",
+      "courseId": "course_networks",
+      "question": "What does AIMD stand for in TCP congestion control?",
+      "answer": "Additive Increase, Multiplicative Decrease: slowly probing bandwidth (+1 MSS/RTT) and halving cwnd on loss.",
+      "difficulty": "Advanced",
+      "order": 4,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_bkt_1",
+      "lessonId": "lesson_machine_learning",
+      "topicId": "topic_machine_learning",
+      "courseId": "course_cs_ai",
+      "question": "What are the 4 standard parameters of Bayesian Knowledge Tracing (BKT)?",
+      "answer": "Initial knowledge P(L), learning transition T, guess G, and slip S.",
+      "difficulty": "Intermediate",
+      "order": 5,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_db_1",
+      "lessonId": "lesson_db_indexing",
+      "topicId": "topic_db_indexing",
+      "courseId": "course_databases",
+      "question": "Why does a composite B-Tree index (a, b) accelerate WHERE a = 1 but not WHERE b = 2?",
+      "answer": "B-Tree keys are ordered lexicographically by the leading prefix column (a) first.",
+      "difficulty": "Intermediate",
+      "order": 6,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_math_1",
+      "lessonId": "lesson_math_eigen",
+      "topicId": "topic_math_eigen",
+      "courseId": "course_calculus_la",
+      "question": "What does Singular Value Decomposition (SVD) factor a matrix A into?",
+      "answer": "A = U Sigma V^T, where U and V are orthogonal matrices and Sigma holds non-negative singular values.",
+      "difficulty": "Intermediate",
+      "order": 7,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_tcp_excel",
+      "lessonId": "lesson_tcp_ip",
+      "topicId": "topic_tcp_ip",
+      "courseId": "course_networks",
+      "question": "TCP: What 3 packets establish a reliable connection in the 3-way handshake?",
+      "answer": "SYN -> SYN-ACK -> ACK, synchronizing initial sequence numbers and receive windows.",
+      "difficulty": "Intermediate",
+      "order": 8,
+      "isAIGenerated": false,
+      "initialSchedule": {
+        "repetitionCount": 3,
+        "intervalDays": 7,
+        "easeFactor": 2.65,
+        "lastRating": "Easy",
+        "lastReviewedOffsetDays": -0.4,
+        "dueOffsetDays": 7
+      }
+    },
+    {
+      "itemId": "fc_udp_avg",
+      "lessonId": "lesson_tcp_ip",
+      "topicId": "topic_tcp_ip",
+      "courseId": "course_networks",
+      "question": "UDP: Why does DNS or live voice traffic often prefer UDP over TCP?",
+      "answer": "UDP is connectionless with minimal 8-byte headers and zero handshake or head-of-line retransmission delay.",
+      "difficulty": "Intermediate",
+      "order": 9,
+      "isAIGenerated": false,
+      "initialSchedule": {
+        "repetitionCount": 1,
+        "intervalDays": 2,
+        "easeFactor": 2.36,
+        "lastRating": "Hard",
+        "lastReviewedOffsetDays": -0.8,
+        "dueOffsetDays": 2
+      }
+    },
+    {
+      "itemId": "fc_sub_poor",
+      "lessonId": "lesson_ip_subnetting",
+      "topicId": "topic_ip_subnetting",
+      "courseId": "course_networks",
+      "question": "Subnetting: How many usable hosts exist in a /26 IPv4 subnet?",
+      "answer": "62 usable hosts (32 - 26 = 6 host bits; 2^6 - 2 = 62, excluding network and broadcast addresses).",
+      "difficulty": "Intermediate",
+      "order": 10,
+      "isAIGenerated": false,
+      "initialSchedule": {
+        "repetitionCount": 0,
+        "intervalDays": 1,
+        "easeFactor": 2.30,
+        "lastRating": "Again",
+        "lastReviewedOffsetDays": -0.6,
+        "dueOffsetDays": 1
+      }
+    },
+    {
+      "itemId": "fc_route_good",
+      "lessonId": "lesson_routing",
+      "topicId": "topic_routing_algorithms",
+      "courseId": "course_networks",
+      "question": "Routing: Which algorithm does OSPF (Link-State) run vs RIP (Distance-Vector)?",
+      "answer": "OSPF runs Dijkstra's shortest-path algorithm on full link-state graphs; RIP uses Bellman-Ford neighbor updates.",
+      "difficulty": "Advanced",
+      "order": 11,
+      "isAIGenerated": false,
+      "initialSchedule": {
+        "repetitionCount": 2,
+        "intervalDays": 4,
+        "easeFactor": 2.50,
+        "lastRating": "Good",
+        "lastReviewedOffsetDays": -0.5,
+        "dueOffsetDays": 4
+      }
+    },
+    {
+      "itemId": "fc_sec_1",
+      "lessonId": "lesson_net_security",
+      "topicId": "topic_net_security",
+      "courseId": "course_networks",
+      "question": "Network Security: Why does TLS switch from asymmetric keys to symmetric AEAD ciphers?",
+      "answer": "Asymmetric crypto authenticates and exchanges secrets; symmetric AEAD (AES-GCM) encrypts bulk traffic at high speed.",
+      "difficulty": "Intermediate",
+      "order": 12,
+      "isAIGenerated": false,
+      "initialSchedule": {
+        "repetitionCount": 3,
+        "intervalDays": 10,
+        "easeFactor": 2.70,
+        "lastRating": "Easy",
+        "lastReviewedOffsetDays": -0.3,
+        "dueOffsetDays": 10
+      }
+    },
+    {
+      "itemId": "fc_rag_1",
+      "lessonId": "lesson_rag_nlp",
+      "topicId": "topic_rag_nlp",
+      "courseId": "course_cs_ai",
+      "question": "RAG Security: When must document access authorization run in a grounded AI Tutor?",
+      "answer": "Before similarity retrieval, so unauthorized private chunks are never retrieved or placed into prompt context.",
+      "difficulty": "Advanced",
+      "order": 13,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_sql_1",
+      "lessonId": "lesson_db_sql",
+      "topicId": "topic_db_sql",
+      "courseId": "course_databases",
+      "question": "SQL Joins: How do you find enrolled students with zero quiz attempts?",
+      "answer": "Use LEFT JOIN assessment_attempts and filter WHERE attempt_id IS NULL.",
+      "difficulty": "Intermediate",
+      "order": 14,
+      "isAIGenerated": false,
+      "initialSchedule": {
+        "repetitionCount": 2,
+        "intervalDays": 4,
+        "easeFactor": 2.50,
+        "lastRating": "Good",
+        "lastReviewedOffsetDays": -0.5,
+        "dueOffsetDays": 4
+      }
+    },
+    {
+      "itemId": "fc_acid_1",
+      "lessonId": "lesson_db_transactions",
+      "topicId": "topic_db_transactions",
+      "courseId": "course_databases",
+      "question": "ACID Transactions: How does MVCC Snapshot Isolation prevent readers from blocking writers?",
+      "answer": "Readers query a consistent point-in-time snapshot version while writers append new row versions.",
+      "difficulty": "Advanced",
+      "order": 15,
+      "isAIGenerated": false
+    },
+    {
+      "itemId": "fc_grad_1",
+      "lessonId": "lesson_math_gradients",
+      "topicId": "topic_math_gradients",
+      "courseId": "course_calculus_la",
+      "question": "Gradients: Why does gradient descent step along -nabla f(x)?",
+      "answer": "The gradient points toward steepest ascent, so stepping opposite locally minimizes the differentiable loss.",
+      "difficulty": "Intermediate",
+      "order": 16,
+      "isAIGenerated": false,
+      "initialSchedule": {
+        "repetitionCount": 1,
+        "intervalDays": 2,
+        "easeFactor": 2.36,
+        "lastRating": "Hard",
+        "lastReviewedOffsetDays": -0.9,
+        "dueOffsetDays": 2
+      }
+    },
+    {
+      "itemId": "fc_rn_sync_1",
+      "lessonId": "lesson_rn_offline_sync",
+      "topicId": "topic_rn_offline_sync",
+      "courseId": "course_rn_basics",
+      "question": "Offline Sync: Which fields prevent duplicate BKT mastery updates when mobile requests retry?",
+      "answer": "A client-generated idempotencyKey and separate clientOccurredAt timestamp.",
+      "difficulty": "Intermediate",
+      "order": 17,
+      "isAIGenerated": false
+    }
+  ],
+  "sampleDocuments": [
+    {
+      "documentId": "doc_networks_notes",
+      "uid": "teacher_demo_1",
+      "courseId": "course_networks",
+      "topicId": "topic_tcp_congestion",
+      "filename": "CN_Lecture_Notes_TCP_Subnetting.txt",
+      "mimeType": "text/plain",
+      "visibility": "course",
+      "pages": [
+        {
+          "pageOrSlide": "Page 1",
+          "text": "CIDR Subnetting Reference: An IPv4 address is 32 bits long. A /26 prefix reserves 26 bits for the network and 6 bits for hosts, yielding 2^6 - 2 = 62 usable host addresses with subnet mask 255.255.255.192."
+        },
+        {
+          "pageOrSlide": "Page 2",
+          "text": "TCP Congestion Control Notes: TCP separates receiver flow control (rwnd) from network congestion control (cwnd). Slow Start doubles cwnd every RTT until reaching ssthresh. Congestion Avoidance uses Additive Increase Multiplicative Decrease (AIMD) to maintain fairness."
+        },
+        {
+          "pageOrSlide": "Page 3",
+          "text": "Prerequisite Recommendation Policy: Students struggling with TCP Congestion Control (mastery below 50%) should review TCP/IP 3-way handshake and reliable transport fundamentals before attempting advanced congestion problems."
+        }
+      ]
+    },
+    {
+      "documentId": "doc_databases_notes",
+      "uid": "teacher_demo_1",
+      "courseId": "course_databases",
+      "topicId": "topic_db_indexing",
+      "filename": "DB_Indexing_ACID_Notes.txt",
+      "mimeType": "text/plain",
+      "visibility": "course",
+      "pages": [
+        {
+          "pageOrSlide": "Page 1",
+          "text": "B+ Tree Indexing: B+ trees store sorted keys in leaf pages for O(log N) lookup and sequential range scans. Composite index (course_id, occurred_at) follows the leftmost prefix rule."
+        },
+        {
+          "pageOrSlide": "Page 2",
+          "text": "ACID Transactions: MVCC Snapshot Isolation allows readers to observe a consistent point-in-time snapshot without blocking concurrent writers."
+        }
+      ]
+    },
+    {
+      "documentId": "doc_ai_ml_notes",
+      "uid": "teacher_demo_2",
+      "courseId": "course_cs_ai",
+      "topicId": "topic_machine_learning",
+      "filename": "AI_ML_BKT_Notes.txt",
+      "mimeType": "text/plain",
+      "visibility": "course",
+      "pages": [
+        {
+          "pageOrSlide": "Page 1",
+          "text": "Machine Learning Generalization: Split educational evaluation datasets by student rather than by individual response so learner habits do not leak between training and testing splits."
+        },
+        {
+          "pageOrSlide": "Page 2",
+          "text": "Bayesian Knowledge Tracing (BKT) updates mastery belief P(L) after each response using guess rate G, slip rate S, and learning transition T."
+        }
+      ]
+    },
+    {
+      "documentId": "doc_math_ai_notes",
+      "uid": "teacher_demo_2",
+      "courseId": "course_calculus_la",
+      "topicId": "topic_math_eigen",
+      "filename": "Math_SVD_Gradients_Notes.txt",
+      "mimeType": "text/plain",
+      "visibility": "course",
+      "pages": [
+        {
+          "pageOrSlide": "Page 1",
+          "text": "Singular Value Decomposition (SVD) factors any matrix A into orthogonal matrices U and V and singular values Sigma: A = U Sigma V^T, enabling low-rank dimensionality reduction."
+        },
+        {
+          "pageOrSlide": "Page 2",
+          "text": "Gradient Descent steps opposite the gradient -nabla f(x) to minimize smooth convex and neural loss functions."
+        }
+      ]
+    }
+  ]
+}
