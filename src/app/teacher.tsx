@@ -10,6 +10,8 @@ import {
   View,
 } from "react-native";
 
+import { AuroraDecor, FadeSlideIn } from "../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../services/apiClient";
 import type { AIGeneration, ClassTrapItem, TeacherClassAnalytics } from "../types/domain";
@@ -88,18 +90,26 @@ export default function TeacherDashboardScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <Pressable onPress={() => router.back()} style={styles.backLink}>
-        <Ionicons name="arrow-back" size={18} color="#4F46E5" />
-        <Text style={styles.backLinkText}>Back</Text>
-      </Pressable>
+    <View style={styles.screen}>
+      <AuroraDecor />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <Pressable onPress={() => router.back()} style={styles.backLink}>
+          <Ionicons name="arrow-back" size={18} color={AppPalette.primary} />
+          <Text style={styles.backLinkText}>Back</Text>
+        </Pressable>
 
-      <Text style={styles.heading}>Professor Dashboard</Text>
-      <Text style={styles.subtitle}>
-        {user.role === "teacher" || user.role === "admin"
-          ? `Signed in as ${user.displayName} · Class progress & AI quiz approvals`
-          : "Class analytics and quiz review workspace for professors"}
-      </Text>
+        <FadeSlideIn delay={0}>
+          <View style={styles.heroBanner}>
+            <AuroraDecor dark />
+            <Text style={styles.heroEyebrow}>FACULTY ANALYTICS &amp; MODERATION</Text>
+            <Text style={styles.heading}>Professor Dashboard</Text>
+            <Text style={styles.subtitle}>
+              {user.role === "teacher" || user.role === "admin"
+                ? `Signed in as ${user.displayName} · Class progress & AI quiz approvals`
+                : "Class analytics and quiz review workspace for professors"}
+            </Text>
+          </View>
+        </FadeSlideIn>
 
       {user.role === "student" ? (
         <View style={styles.card}>
@@ -239,37 +249,54 @@ export default function TeacherDashboardScreen() {
           )}
         </>
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F7FB" },
-  container: { padding: 20, paddingTop: 34, paddingBottom: 40 },
-  backLink: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 10 },
-  backLinkText: { color: "#4F46E5", fontSize: 15, fontWeight: "600" },
-  heading: { color: "#0F172A", fontSize: 25, fontWeight: "bold" },
-  subtitle: { color: "#64748B", fontSize: 13, marginTop: 4, marginBottom: 16 },
+  screen: { flex: 1, backgroundColor: AppPalette.bg },
+  container: { padding: 18, paddingTop: 34, paddingBottom: 46 },
+  backLink: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
+  backLinkText: { color: AppPalette.primary, fontSize: 15, fontWeight: "700" },
+  heroBanner: {
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
+    overflow: "hidden",
+    ...HeroShadow,
+  },
+  heroEyebrow: {
+    color: "#93C5FD",
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
+  heading: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  subtitle: { color: "#CBD5E1", fontSize: 12.5, marginTop: 4, lineHeight: 18 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   chip: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: AppPalette.surface,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 11,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: AppPalette.borderStrong,
   },
-  chipActive: { backgroundColor: "#4F46E5", borderColor: "#4F46E5" },
-  chipText: { color: "#334155", fontSize: 12, fontWeight: "600" },
+  chipActive: { backgroundColor: AppPalette.primary, borderColor: AppPalette.primary },
+  chipText: { color: "#334155", fontSize: 12, fontWeight: "700" },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     marginBottom: 16,
+    ...CardShadow,
   },
-  label: { color: "#4F46E5", fontSize: 11, fontWeight: "bold", marginBottom: 10, letterSpacing: 1 },
+  label: { color: AppPalette.primary, fontSize: 11, fontWeight: "800", marginBottom: 10, letterSpacing: 1 },
   warning: { color: "#B45309", fontSize: 13, lineHeight: 19, marginBottom: 8 },
   status: { color: "#059669", fontSize: 12, marginBottom: 10, fontWeight: "600" },
   kpiRow: { flexDirection: "row", gap: 8, marginBottom: 10 },

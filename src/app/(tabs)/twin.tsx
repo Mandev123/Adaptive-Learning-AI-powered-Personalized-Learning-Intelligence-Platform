@@ -10,6 +10,13 @@ import {
   View,
 } from "react-native";
 
+import {
+  AnimatedProgressBar,
+  AuroraDecor,
+  FadeSlideIn,
+  ScalePressable,
+} from "../../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
 import { apiClient } from "../../services/apiClient";
 import type {
@@ -226,48 +233,52 @@ export default function DigitalTwinScreen() {
   const calibration = getCalibrationSummary(twin);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <View style={styles.headerRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.heading}>My Digital Twin</Text>
-          <Text style={styles.sub}>
-            {user.displayName}'s live learning profile — what you know well, what to practice next, and how ready you are.
-          </Text>
-        </View>
-      </View>
+    <View style={styles.screen}>
+      <AuroraDecor />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <FadeSlideIn delay={0}>
+          <View style={styles.topHeroBanner}>
+            <AuroraDecor dark />
+            <Text style={styles.topEyebrow}>COGNITIVE DIGITAL TWIN</Text>
+            <Text style={styles.heading}>My Digital Twin</Text>
+            <Text style={styles.sub}>
+              {user.displayName}&apos;s live learning profile — what you know well, what to practice next, and how ready you are.
+            </Text>
+          </View>
+        </FadeSlideIn>
 
-      {loading ? (
-        <View style={styles.loadingCard}>
-          <ActivityIndicator color="#4F46E5" size="large" />
-          <Text style={styles.loadingText}>Updating your learning snapshot...</Text>
-        </View>
-      ) : (
-        <>
-          {/* Overall Readiness & Plain-English Summary */}
-          <View style={styles.heroCard}>
-            <View style={styles.heroTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.kicker}>OVERALL READINESS</Text>
-                <View style={styles.scoreRow}>
-                  <Text style={styles.bigMetric}>{overallPct}%</Text>
-                  <View style={[styles.readinessBadge, { backgroundColor: readiness.bg }]}>
-                    <Text style={[styles.readinessText, { color: readiness.color }]}>
-                      {readiness.label}
-                    </Text>
+        {loading ? (
+          <View style={styles.loadingCard}>
+            <ActivityIndicator color={AppPalette.primary} size="large" />
+            <Text style={styles.loadingText}>Updating your learning snapshot...</Text>
+          </View>
+        ) : (
+          <>
+            {/* Overall Readiness & Plain-English Summary */}
+            <FadeSlideIn delay={70}>
+              <View style={styles.heroCard}>
+                <View style={styles.heroTop}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.kicker}>OVERALL READINESS</Text>
+                    <View style={styles.scoreRow}>
+                      <Text style={styles.bigMetric}>{overallPct}%</Text>
+                      <View style={[styles.readinessBadge, { backgroundColor: readiness.bg }]}>
+                        <Text style={[styles.readinessText, { color: readiness.color }]}>
+                          {readiness.label}
+                        </Text>
+                      </View>
+                    </View>
                   </View>
+                  <Ionicons name="analytics" size={30} color={AppPalette.primary} />
                 </View>
-              </View>
-              <Ionicons name="analytics-outline" size={28} color="#4F46E5" />
-            </View>
 
-            <View style={styles.heroTrack}>
-              <View
-                style={[
-                  styles.heroFill,
-                  { width: `${Math.max(6, Math.min(100, overallPct))}%` },
-                ]}
-              />
-            </View>
+                <AnimatedProgressBar
+                  percent={Math.max(6, Math.min(100, overallPct))}
+                  height={10}
+                  trackColor="#E2E8F0"
+                  fillColor={AppPalette.primary}
+                  style={{ marginTop: 12 }}
+                />
 
             <Text style={styles.plainSummary}>
               {usingStarterPreview
@@ -313,13 +324,15 @@ export default function DigitalTwinScreen() {
                 style={styles.secondaryBtn}
                 onPress={() => router.push("/simulate")}
               >
-                <Ionicons name="git-branch-outline" size={16} color="#4F46E5" />
+                <Ionicons name="git-branch-outline" size={16} color={AppPalette.primary} />
                 <Text style={styles.secondaryBtnText}>Branch Tree</Text>
               </Pressable>
             </View>
           </View>
+          </FadeSlideIn>
 
           {/* What to Focus On Next */}
+          <FadeSlideIn delay={140}>
           <View style={styles.card}>
             <View style={styles.sectionHeader}>
               <Ionicons name="alert-circle-outline" size={18} color="#D97706" />
@@ -489,34 +502,53 @@ export default function DigitalTwinScreen() {
               </View>
             )}
           </View>
+          </FadeSlideIn>
         </>
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F7FB" },
-  container: { padding: 20, paddingTop: 28, paddingBottom: 40 },
+  screen: { flex: 1, backgroundColor: AppPalette.bg },
+  container: { padding: 18, paddingTop: 32, paddingBottom: 46 },
+  topHeroBanner: {
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
+    overflow: "hidden",
+    ...HeroShadow,
+  },
+  topEyebrow: {
+    color: "#93C5FD",
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
   headerRow: { flexDirection: "row", alignItems: "center", marginBottom: 14 },
-  heading: { color: "#0F172A", fontSize: 24, fontWeight: "bold" },
-  sub: { color: "#64748B", fontSize: 13, marginTop: 4, lineHeight: 19 },
+  heading: { color: "#FFFFFF", fontSize: 25, fontWeight: "800" },
+  sub: { color: "#CBD5E1", fontSize: 12.5, marginTop: 4, lineHeight: 18 },
   loadingCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 18,
     padding: 28,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
+    ...CardShadow,
   },
-  loadingText: { color: "#64748B", marginTop: 10, fontSize: 13 },
+  loadingText: { color: AppPalette.textMuted, marginTop: 10, fontSize: 13 },
   heroCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: "#C7D2FE",
+    borderColor: AppPalette.border,
     marginBottom: 14,
+    ...CardShadow,
   },
   heroTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   kicker: {

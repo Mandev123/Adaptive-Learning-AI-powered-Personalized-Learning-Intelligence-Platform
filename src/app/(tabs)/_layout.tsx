@@ -1,6 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { AppPalette } from "../../constants/theme";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -9,18 +12,31 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#4F46E5",
+        animation: "shift",
+        tabBarActiveTintColor: AppPalette.primary,
         tabBarInactiveTintColor: "#64748B",
         tabBarStyle: {
           backgroundColor: "#FFFFFF",
-          borderTopColor: "#E2E8F0",
-          height: 58 + insets.bottom,
-          paddingBottom: insets.bottom + 6,
-          paddingTop: 6,
+          borderTopWidth: 1,
+          borderTopColor: "#DCE5F3",
+          height: 62 + insets.bottom,
+          paddingBottom: insets.bottom + 8,
+          paddingTop: 8,
+          ...Platform.select({
+            ios: {
+              shadowColor: "#0F172A",
+              shadowOffset: { width: 0, height: -4 },
+              shadowOpacity: 0.06,
+              shadowRadius: 12,
+            },
+            android: { elevation: 10 },
+            default: { boxShadow: "0 -4px 16px rgba(15, 23, 42, 0.06)" },
+          }),
         },
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: "600",
+          fontSize: 10.5,
+          fontWeight: "700",
+          letterSpacing: 0.15,
         },
       }}
     >
@@ -28,8 +44,8 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "home" : "home-outline"} size={size} color={color} />
           ),
         }}
       />
@@ -37,8 +53,8 @@ export default function TabLayout() {
         name="lessons"
         options={{
           title: "Learning",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="book-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "book" : "book-outline"} size={size} color={color} />
           ),
         }}
       />
@@ -46,8 +62,12 @@ export default function TabLayout() {
         name="simulate"
         options={{
           title: "Branch Sim",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="git-branch-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "git-branch" : "git-branch-outline"}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -55,8 +75,8 @@ export default function TabLayout() {
         name="flashcards"
         options={{
           title: "Flashcards",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="layers-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "layers" : "layers-outline"} size={size} color={color} />
           ),
         }}
       />
@@ -64,8 +84,12 @@ export default function TabLayout() {
         name="tutor"
         options={{
           title: "AI Tutor",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubble-ellipses-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "chatbubble-ellipses" : "chatbubble-ellipses-outline"}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -73,8 +97,12 @@ export default function TabLayout() {
         name="twin"
         options={{
           title: "Digital Twin",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="analytics-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "analytics" : "analytics-outline"}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />

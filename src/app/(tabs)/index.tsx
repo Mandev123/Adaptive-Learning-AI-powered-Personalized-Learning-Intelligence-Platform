@@ -10,6 +10,13 @@ import {
   View,
 } from "react-native";
 
+import {
+  AnimatedProgressBar,
+  AuroraDecor,
+  FadeSlideIn,
+  ScalePressable,
+} from "../../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { getLessons, type Lesson } from "../../config/lessonService";
 import { useAuth } from "../../context/AuthContext";
 import { apiClient } from "../../services/apiClient";
@@ -119,244 +126,292 @@ export default function HomeScreen() {
       : 0;
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.eyebrow}>LEARNMIND AI</Text>
-          <Text style={styles.greeting}>Hi, {user.displayName.split(" ")[0]}</Text>
-          <Text style={styles.subtitle}>
-            Adaptive pace tailored to your Digital Twin
-          </Text>
-        </View>
+    <View style={styles.screen}>
+      <AuroraDecor />
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Midnight Sapphire Hero Header */}
+        <FadeSlideIn delay={0}>
+          <View style={styles.heroBanner}>
+            <AuroraDecor dark />
+            <View style={styles.headerTopRow}>
+              <View style={{ flex: 1 }}>
+                <View style={styles.eyebrowPill}>
+                  <Text style={styles.eyebrow}>LEARNMIND AI</Text>
+                </View>
+                <Text style={styles.greeting}>Hi, {user.displayName.split(" ")[0]}</Text>
+                <Text style={styles.subtitle}>
+                  Adaptive learning pace tailored to your Digital Twin
+                </Text>
+              </View>
 
-        <View style={styles.headerActions}>
-          <Pressable
-            accessibilityLabel="Study Planner"
-            style={styles.iconBtn}
-            onPress={() => router.push("/planner")}
-          >
-            <Ionicons name="calendar-outline" size={22} color="#4F46E5" />
-          </Pressable>
-          {(user.role === "teacher" || user.role === "admin") && (
-            <Pressable
-              accessibilityLabel="Teacher Dashboard"
-              style={styles.iconBtn}
-              onPress={() => router.push("/teacher")}
-            >
-              <Ionicons name="school-outline" size={22} color="#059669" />
-            </Pressable>
-          )}
-          <Pressable
-            accessibilityLabel="Profile and Privacy Settings"
-            style={styles.iconBtn}
-            onPress={() => router.push("/profile")}
-          >
-            <Ionicons name="person-outline" size={22} color="#4F46E5" />
-          </Pressable>
-        </View>
-      </View>
+              <View style={styles.headerActions}>
+                <ScalePressable
+                  accessibilityLabel="Study Planner"
+                  style={styles.heroIconBtn}
+                  onPress={() => router.push("/planner")}
+                >
+                  <Ionicons name="calendar-outline" size={20} color="#FFFFFF" />
+                </ScalePressable>
+                {(user.role === "teacher" || user.role === "admin") && (
+                  <ScalePressable
+                    accessibilityLabel="Teacher Dashboard"
+                    style={[styles.heroIconBtn, styles.heroProfBtn]}
+                    onPress={() => router.push("/teacher")}
+                  >
+                    <Ionicons name="school-outline" size={20} color="#A7F3D0" />
+                  </ScalePressable>
+                )}
+                <ScalePressable
+                  accessibilityLabel="Profile and Privacy Settings"
+                  style={styles.heroIconBtn}
+                  onPress={() => router.push("/profile")}
+                >
+                  <Ionicons name="person-outline" size={20} color="#FFFFFF" />
+                </ScalePressable>
+              </View>
+            </View>
+          </View>
+        </FadeSlideIn>
 
-      {/* Subtle Offline Sync Pill */}
-      {!backendOnline && (
-        <Pressable style={styles.offlineBanner} onPress={() => void refreshSession()}>
-          <Ionicons name="cloud-offline-outline" size={16} color="#B45309" />
-          <Text style={styles.offlineText}>
-            Offline Study Mode{queuedEventsCount > 0 ? ` (${queuedEventsCount} queued)` : ""} · Tap to sync
-          </Text>
-        </Pressable>
-      )}
-
-      {/* Explainable Adaptive Recommendation */}
-      <View style={styles.recCard}>
-        <View style={styles.recTopRow}>
-          <Text style={styles.cardLabel}>RECOMMENDED NEXT ACTIVITY</Text>
-          <Text style={styles.recBadge}>{recommendation.type.replace("_", " ").toUpperCase()}</Text>
-        </View>
-
-        <Text style={styles.recTitle}>{recommendation.title}</Text>
-        <Text style={styles.recReason}>{recommendation.reason}</Text>
-
-        <View style={styles.signalRow}>
-          <Text style={styles.signalChip}>
-            Est. Mastery: {Math.round(recommendation.signals.masteryEstimate * 100)}%
-          </Text>
-          <Text style={styles.signalChip}>
-            Target: {Math.round(recommendation.signals.threshold * 100)}%
-          </Text>
-          <Text style={styles.signalChip}>{recommendation.estimatedMinutes} min</Text>
-        </View>
-
-        <View style={styles.recButtonsRow}>
-          <Pressable
-            style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
-            onPress={() => void openRecommendedActivity(recommendation)}
-          >
-            <Text style={styles.primaryBtnText}>Start Activity →</Text>
-          </Pressable>
-
-          {(recommendation.alternatives?.length ?? 0) > 0 && (
-            <Pressable
-              style={styles.secondaryBtn}
-              onPress={() => setShowAlternatives((prev) => !prev)}
-            >
-              <Text style={styles.secondaryBtnText}>
-                {showAlternatives ? "Hide Options" : "Choose Another"}
+        {/* Subtle Offline Sync Pill */}
+        {!backendOnline && (
+          <FadeSlideIn delay={40}>
+            <Pressable style={styles.offlineBanner} onPress={() => void refreshSession()}>
+              <Ionicons name="cloud-offline-outline" size={16} color="#B45309" />
+              <Text style={styles.offlineText}>
+                Offline Study Mode{queuedEventsCount > 0 ? ` (${queuedEventsCount} queued)` : ""} · Tap to sync
               </Text>
             </Pressable>
-          )}
-        </View>
+          </FadeSlideIn>
+        )}
 
-        {showAlternatives &&
-          recommendation.alternatives?.map((alt) => (
-            <Pressable
-              key={alt.activityId}
-              style={styles.altRow}
-              onPress={() => void openRecommendedActivity(alt)}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={styles.altTitle}>{alt.title}</Text>
-                <Text style={styles.altReason}>{alt.reason}</Text>
+        {/* Explainable Adaptive Recommendation */}
+        <FadeSlideIn delay={70}>
+          <View style={styles.recCard}>
+            <View style={styles.recAccentStrip} />
+            <View style={styles.recTopRow}>
+              <Text style={styles.cardLabel}>RECOMMENDED NEXT ACTIVITY</Text>
+              <View style={styles.recBadge}>
+                <Text style={styles.recBadgeText}>
+                  {recommendation.type.replace("_", " ").toUpperCase()}
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#4F46E5" />
-            </Pressable>
-          ))}
-      </View>
+            </View>
 
-      {/* Digital Twin Summary */}
-      <Pressable style={styles.progressCard} onPress={() => router.push("/twin")}>
-        <View style={styles.progressHeader}>
-          <View>
-            <Text style={styles.cardLabel}>DIGITAL TWIN ESTIMATE</Text>
-            <Text style={styles.progressNumber}>{overallPercent}%</Text>
-            <Text style={styles.progressDescription}>
-              {twin
-                ? `${twin.topicsTracked} topics tracked`
-                : "Starter estimate · Take a quiz to personalize"}
-            </Text>
+            <Text style={styles.recTitle}>{recommendation.title}</Text>
+            <Text style={styles.recReason}>{recommendation.reason}</Text>
+
+            <View style={styles.signalRow}>
+              <Text style={styles.signalChip}>
+                Est. Mastery: {Math.round(recommendation.signals.masteryEstimate * 100)}%
+              </Text>
+              <Text style={styles.signalChip}>
+                Target: {Math.round(recommendation.signals.threshold * 100)}%
+              </Text>
+              <Text style={styles.signalChip}>{recommendation.estimatedMinutes} min</Text>
+            </View>
+
+            <View style={styles.recButtonsRow}>
+              <ScalePressable
+                style={styles.primaryBtn}
+                onPress={() => void openRecommendedActivity(recommendation)}
+              >
+                <Text style={styles.primaryBtnText}>Start Activity →</Text>
+              </ScalePressable>
+
+              {(recommendation.alternatives?.length ?? 0) > 0 && (
+                <ScalePressable
+                  style={styles.secondaryBtn}
+                  onPress={() => setShowAlternatives((prev) => !prev)}
+                >
+                  <Text style={styles.secondaryBtnText}>
+                    {showAlternatives ? "Hide Options" : "Choose Another"}
+                  </Text>
+                </ScalePressable>
+              )}
+            </View>
+
+            {showAlternatives &&
+              recommendation.alternatives?.map((alt) => (
+                <Pressable
+                  key={alt.activityId}
+                  style={styles.altRow}
+                  onPress={() => void openRecommendedActivity(alt)}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.altTitle}>{alt.title}</Text>
+                    <Text style={styles.altReason}>{alt.reason}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={AppPalette.primary} />
+                </Pressable>
+              ))}
           </View>
-          <View style={styles.progressIcon}>
-            <Ionicons name="analytics" size={28} color="#2563EB" />
-          </View>
-        </View>
+        </FadeSlideIn>
 
-        <View style={styles.progressBackground}>
-          <View style={[styles.progressFill, { width: `${Math.min(100, overallPercent)}%` }]} />
-        </View>
+        {/* Digital Twin Summary */}
+        <FadeSlideIn delay={130}>
+          <ScalePressable style={styles.progressCard} onPress={() => router.push("/twin")}>
+            <View style={styles.progressHeader}>
+              <View>
+                <Text style={styles.cardLabel}>DIGITAL TWIN ESTIMATE</Text>
+                <Text style={styles.progressNumber}>{overallPercent}%</Text>
+                <Text style={styles.progressDescription}>
+                  {twin
+                    ? `${twin.topicsTracked} topics tracked`
+                    : "Starter estimate · Take a quiz to personalize"}
+                </Text>
+              </View>
+              <View style={styles.progressIcon}>
+                <Ionicons name="analytics" size={28} color={AppPalette.primary} />
+              </View>
+            </View>
 
-        <View style={styles.statsRow}>
-          <View>
-            <Text style={styles.statNumber}>{dueCount}</Text>
-            <Text style={styles.statLabel}>Due reviews</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View>
-            <Text style={styles.statNumber}>{lessons.length}</Text>
-            <Text style={styles.statLabel}>Available lessons</Text>
-          </View>
-        </View>
-      </Pressable>
-
-      {/* Quick Flashcards Card */}
-      <Pressable
-        style={({ pressed }) => [styles.flashcardCard, pressed && styles.pressed]}
-        onPress={() => router.push("/flashcards")}
-      >
-        <View style={styles.flashcardIcon}>
-          <Ionicons name="layers" size={26} color="#FFFFFF" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.flashcardTitle}>Flashcards</Text>
-          <Text style={styles.flashcardDescription}>
-            {dueCount} due cards · Tap to flip &amp; mark flashcards complete.
-          </Text>
-        </View>
-        <Ionicons name="arrow-forward-circle" size={28} color="#FFFFFF" />
-      </Pressable>
-
-      {/* Branching Topic Simulator Quick Launch */}
-      <Pressable
-        style={({ pressed }) => [styles.simLaunchCard, pressed && styles.pressed]}
-        onPress={() => router.push("/simulate")}
-      >
-        <View style={styles.simLaunchIcon}>
-          <Ionicons name="git-branch" size={24} color="#7C3AED" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.simLaunchTitle}>Branching Topic Simulator</Text>
-          <Text style={styles.simLaunchDescription}>
-            Explore subject topic trees &amp; test what-if progress across 5 subjects.
-          </Text>
-        </View>
-        <Ionicons name="arrow-forward-circle" size={26} color="#7C3AED" />
-      </Pressable>
-
-      {/* Continue Learning */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Continue Learning</Text>
-        <Text style={styles.sectionSubtitle}>Lessons with stable IDs and topic quizzes</Text>
-      </View>
-
-      {loading ? (
-        <ActivityIndicator color="#4F46E5" style={{ marginVertical: 20 }} />
-      ) : (
-        lessons.slice(0, 4).map((lesson) => (
-          <View key={lesson.lessonId || lesson.id} style={styles.lessonWrapper}>
-            <LessonCard
-              title={lesson.title}
-              difficulty={lesson.difficulty}
-              progress={lesson.progress ?? 0}
-              onPress={() =>
-                router.push({
-                  pathname: "/lesson",
-                  params: {
-                    lessonId: lesson.lessonId || lesson.id,
-                    title: lesson.title,
-                    difficulty: lesson.difficulty,
-                    progress: String(lesson.progress ?? 0),
-                  },
-                })
-              }
+            <AnimatedProgressBar
+              percent={overallPercent}
+              height={10}
+              trackColor="#E2E8F0"
+              fillColor={AppPalette.primary}
+              style={{ marginTop: 14 }}
             />
+
+            <View style={styles.statsRow}>
+              <View style={styles.statBox}>
+                <Text style={styles.statNumber}>{dueCount}</Text>
+                <Text style={styles.statLabel}>Due reviews</Text>
+              </View>
+              <View style={styles.statDivider} />
+              <View style={styles.statBox}>
+                <Text style={styles.statNumber}>{lessons.length}</Text>
+                <Text style={styles.statLabel}>Available lessons</Text>
+              </View>
+            </View>
+          </ScalePressable>
+        </FadeSlideIn>
+
+        {/* Quick Flashcards & Branching Simulator Cards */}
+        <FadeSlideIn delay={180}>
+          <ScalePressable
+            style={styles.flashcardCard}
+            onPress={() => router.push("/flashcards")}
+          >
+            <View style={styles.flashcardIcon}>
+              <Ionicons name="layers" size={25} color="#FFFFFF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.flashcardTitle}>Flashcards</Text>
+              <Text style={styles.flashcardDescription}>
+                {dueCount} due cards · Tap to flip &amp; mark flashcards complete.
+              </Text>
+            </View>
+            <Ionicons name="arrow-forward-circle" size={28} color="#93C5FD" />
+          </ScalePressable>
+
+          <ScalePressable
+            style={styles.simLaunchCard}
+            onPress={() => router.push("/simulate")}
+          >
+            <View style={styles.simLaunchIcon}>
+              <Ionicons name="git-branch" size={24} color="#7C3AED" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.simLaunchTitle}>Branching Topic Simulator</Text>
+              <Text style={styles.simLaunchDescription}>
+                Explore subject topic trees &amp; test what-if progress across 5 subjects.
+              </Text>
+            </View>
+            <Ionicons name="arrow-forward-circle" size={26} color="#7C3AED" />
+          </ScalePressable>
+        </FadeSlideIn>
+
+        {/* Continue Learning */}
+        <FadeSlideIn delay={230}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Continue Learning</Text>
+            <Text style={styles.sectionSubtitle}>Lessons with stable IDs and topic quizzes</Text>
           </View>
-        ))
-      )}
-    </ScrollView>
+
+          {loading ? (
+            <ActivityIndicator color={AppPalette.primary} style={{ marginVertical: 20 }} />
+          ) : (
+            lessons.slice(0, 4).map((lesson) => (
+              <View key={lesson.lessonId || lesson.id} style={styles.lessonWrapper}>
+                <LessonCard
+                  title={lesson.title}
+                  difficulty={lesson.difficulty}
+                  progress={lesson.progress ?? 0}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/lesson",
+                      params: {
+                        lessonId: lesson.lessonId || lesson.id,
+                        title: lesson.title,
+                        difficulty: lesson.difficulty,
+                        progress: String(lesson.progress ?? 0),
+                      },
+                    })
+                  }
+                />
+              </View>
+            ))
+          )}
+        </FadeSlideIn>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F7FB" },
-  container: { padding: 20, paddingTop: 32, paddingBottom: 40 },
-  header: {
+  screen: { flex: 1, backgroundColor: AppPalette.bg },
+  container: { padding: 18, paddingTop: 32, paddingBottom: 44 },
+  heroBanner: {
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
+    overflow: "hidden",
+    ...HeroShadow,
+  },
+  headerTopRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20,
+    alignItems: "flex-start",
+    gap: 10,
+  },
+  eyebrowPill: {
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(59, 91, 219, 0.35)",
+    borderWidth: 1,
+    borderColor: "rgba(147, 197, 253, 0.35)",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 20,
+    marginBottom: 8,
   },
   eyebrow: {
-    color: "#4F46E5",
-    fontSize: 11,
-    fontWeight: "bold",
-    letterSpacing: 2,
-    marginBottom: 4,
+    color: "#DBEAFE",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.8,
   },
-  greeting: { color: "#0F172A", fontSize: 25, fontWeight: "bold" },
-  subtitle: { color: "#475569", fontSize: 13, marginTop: 4 },
+  greeting: { color: "#FFFFFF", fontSize: 26, fontWeight: "800" },
+  subtitle: { color: "#CBD5E1", fontSize: 13, marginTop: 4, lineHeight: 18 },
   headerActions: { flexDirection: "row", gap: 8 },
-  iconBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "#FFFFFF",
+  heroIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    backgroundColor: "rgba(255, 255, 255, 0.12)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "rgba(255, 255, 255, 0.18)",
+  },
+  heroProfBtn: {
+    backgroundColor: "rgba(16, 185, 129, 0.22)",
+    borderColor: "rgba(167, 243, 208, 0.35)",
   },
   offlineBanner: {
     flexDirection: "row",
@@ -365,69 +420,79 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFBEB",
     borderColor: "#FCD34D",
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 13,
     padding: 12,
-    marginBottom: 18,
+    marginBottom: 16,
   },
-  offlineText: { color: "#92400E", fontSize: 12, flex: 1 },
+  offlineText: { color: "#92400E", fontSize: 12, flex: 1, fontWeight: "600" },
   recCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 22,
     padding: 18,
     borderWidth: 1,
-    borderColor: "#C7D2FE",
-    marginBottom: 20,
-    shadowColor: "#4F46E5",
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
+    borderColor: AppPalette.border,
+    marginBottom: 16,
+    overflow: "hidden",
+    ...CardShadow,
+  },
+  recAccentStrip: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: AppPalette.primary,
   },
   recTopRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 8,
+    marginTop: 2,
   },
   recBadge: {
-    color: "#4F46E5",
-    backgroundColor: "#EEF2FF",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    fontSize: 10,
-    fontWeight: "bold",
+    backgroundColor: AppPalette.surfaceTintIndigo,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 10,
   },
-  recTitle: { color: "#0F172A", fontSize: 19, fontWeight: "bold", marginBottom: 6 },
-  recReason: { color: "#475569", fontSize: 13, lineHeight: 19, marginBottom: 12 },
+  recBadgeText: {
+    color: AppPalette.primary,
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  recTitle: { color: AppPalette.text, fontSize: 19, fontWeight: "800", marginBottom: 6 },
+  recReason: { color: AppPalette.textSecondary, fontSize: 13, lineHeight: 19, marginBottom: 12 },
   signalRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   signalChip: {
     color: "#1E293B",
     backgroundColor: "#F1F5F9",
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 9,
     fontSize: 11,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   recButtonsRow: { flexDirection: "row", gap: 10 },
   primaryBtn: {
     flex: 1,
-    backgroundColor: "#4F46E5",
-    paddingVertical: 12,
-    borderRadius: 12,
+    backgroundColor: AppPalette.primary,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 13,
     alignItems: "center",
   },
   primaryBtnText: { color: "#FFFFFF", fontWeight: "bold", fontSize: 14 },
   secondaryBtn: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: AppPalette.surfaceSoft,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 12,
+    paddingVertical: 13,
+    borderRadius: 13,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: AppPalette.borderStrong,
     justifyContent: "center",
   },
-  secondaryBtnText: { color: "#334155", fontWeight: "600", fontSize: 13 },
+  secondaryBtnText: { color: "#334155", fontWeight: "700", fontSize: 13 },
   altRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -436,20 +501,21 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "#E2E8F0",
   },
-  altTitle: { color: "#0F172A", fontSize: 14, fontWeight: "600" },
-  altReason: { color: "#64748B", fontSize: 12, marginTop: 2 },
+  altTitle: { color: AppPalette.text, fontSize: 14, fontWeight: "700" },
+  altReason: { color: AppPalette.textMuted, fontSize: 12, marginTop: 2 },
   progressCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: AppPalette.surface,
     padding: 18,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    marginBottom: 18,
+    borderColor: AppPalette.border,
+    marginBottom: 16,
+    ...CardShadow,
   },
   cardLabel: {
-    color: "#64748B",
-    fontSize: 11,
-    fontWeight: "bold",
+    color: AppPalette.textMuted,
+    fontSize: 10.5,
+    fontWeight: "800",
     letterSpacing: 1.3,
   },
   progressHeader: {
@@ -457,57 +523,54 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  progressNumber: { color: "#2563EB", fontSize: 32, fontWeight: "bold", marginTop: 4 },
-  progressDescription: { color: "#64748B", fontSize: 12, marginTop: 2 },
+  progressNumber: { color: AppPalette.primary, fontSize: 34, fontWeight: "800", marginTop: 2 },
+  progressDescription: { color: AppPalette.textMuted, fontSize: 12, marginTop: 2 },
   progressIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 14,
-    backgroundColor: "#EFF6FF",
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: AppPalette.surfaceTintBlue,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
   },
-  progressBackground: {
-    height: 8,
-    backgroundColor: "#E2E8F0",
-    borderRadius: 10,
-    overflow: "hidden",
-    marginTop: 16,
-  },
-  progressFill: { height: "100%", backgroundColor: "#2563EB", borderRadius: 10 },
   statsRow: { flexDirection: "row", alignItems: "center", marginTop: 16 },
-  statNumber: { color: "#0F172A", fontSize: 18, fontWeight: "bold" },
-  statLabel: { color: "#64748B", fontSize: 12, marginTop: 2 },
-  statDivider: { width: 1, height: 30, backgroundColor: "#E2E8F0", marginHorizontal: 28 },
+  statBox: { flex: 1 },
+  statNumber: { color: AppPalette.text, fontSize: 19, fontWeight: "800" },
+  statLabel: { color: AppPalette.textMuted, fontSize: 12, marginTop: 2 },
+  statDivider: { width: 1, height: 32, backgroundColor: "#E2E8F0", marginHorizontal: 18 },
   flashcardCard: {
-    backgroundColor: "#4F46E5",
-    padding: 16,
-    borderRadius: 18,
+    backgroundColor: AppPalette.navy,
+    padding: 17,
+    borderRadius: 20,
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 14,
+    marginBottom: 12,
     gap: 12,
+    ...HeroShadow,
   },
   flashcardIcon: {
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: "#6366F1",
+    backgroundColor: AppPalette.primary,
     justifyContent: "center",
     alignItems: "center",
   },
-  flashcardTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "bold" },
-  flashcardDescription: { color: "#E0E7FF", fontSize: 12, marginTop: 4, lineHeight: 17 },
+  flashcardTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
+  flashcardDescription: { color: "#CBD5E1", fontSize: 12, marginTop: 3, lineHeight: 17 },
   simLaunchCard: {
-    backgroundColor: "#FFFFFF",
-    padding: 16,
-    borderRadius: 18,
+    backgroundColor: AppPalette.surface,
+    padding: 17,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: "#DDD6FE",
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 24,
+    marginBottom: 22,
     gap: 12,
+    ...CardShadow,
   },
   simLaunchIcon: {
     width: 48,
@@ -517,11 +580,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  simLaunchTitle: { color: "#0F172A", fontSize: 16, fontWeight: "bold" },
-  simLaunchDescription: { color: "#475569", fontSize: 12, marginTop: 4, lineHeight: 17 },
-  sectionHeader: { marginBottom: 10 },
-  sectionTitle: { color: "#0F172A", fontSize: 20, fontWeight: "bold" },
-  sectionSubtitle: { color: "#64748B", fontSize: 12, marginTop: 4 },
-  lessonWrapper: { marginBottom: 8 },
-  pressed: { opacity: 0.85 },
+  simLaunchTitle: { color: AppPalette.text, fontSize: 16, fontWeight: "800" },
+  simLaunchDescription: { color: AppPalette.textSecondary, fontSize: 12, marginTop: 3, lineHeight: 17 },
+  sectionHeader: { marginBottom: 8 },
+  sectionTitle: { color: AppPalette.text, fontSize: 20, fontWeight: "800" },
+  sectionSubtitle: { color: AppPalette.textMuted, fontSize: 12, marginTop: 3 },
+  lessonWrapper: { marginBottom: 6 },
 });

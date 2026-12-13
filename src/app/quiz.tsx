@@ -11,6 +11,12 @@ import {
   View,
 } from "react-native";
 
+import {
+  AnimatedProgressBar,
+  AuroraDecor,
+  FadeSlideIn,
+} from "../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../services/apiClient";
 import { createIdempotencyKey } from "../services/offlineQueue";
@@ -371,39 +377,48 @@ export default function QuizScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <Pressable onPress={() => router.back()} style={styles.backLink}>
-        <Ionicons name="arrow-back" size={18} color="#4F46E5" />
-        <Text style={styles.backLinkText}>Back</Text>
-      </Pressable>
+    <View style={styles.screen}>
+      <AuroraDecor />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <Pressable onPress={() => router.back()} style={styles.backLink}>
+          <Ionicons name="arrow-back" size={18} color={AppPalette.primary} />
+          <Text style={styles.backLinkText}>Back</Text>
+        </Pressable>
 
-      {/* Graphical Hero Banner */}
-      <View style={styles.heroCard}>
-        <View style={styles.heroTop}>
-          <View style={styles.heroBadge}>
-            <Ionicons name="ribbon" size={15} color="#FFFFFF" />
-            <Text style={styles.heroBadgeText}>
-              {isCustomQuiz ? "AI QUIZ PRACTICE" : "INTERACTIVE QUIZ"}
+        {/* Graphical Hero Banner */}
+        <FadeSlideIn delay={0}>
+          <View style={styles.heroCard}>
+            <AuroraDecor dark />
+            <View style={styles.heroTop}>
+              <View style={styles.heroBadge}>
+                <Ionicons name="ribbon" size={15} color="#FFFFFF" />
+                <Text style={styles.heroBadgeText}>
+                  {isCustomQuiz ? "AI QUIZ PRACTICE" : "INTERACTIVE QUIZ"}
+                </Text>
+              </View>
+              {questions.length > 0 && !result && (
+                <Text style={styles.progressCountText}>
+                  {answeredCount} / {questions.length} answered
+                </Text>
+              )}
+            </View>
+
+            <Text style={styles.heading}>{title ?? "Topic Quiz"}</Text>
+            <Text style={styles.subtitle}>
+              Select the best option for each question to update your mastery profile.
             </Text>
-          </View>
-          {questions.length > 0 && !result && (
-            <Text style={styles.progressCountText}>
-              {answeredCount} / {questions.length} answered
-            </Text>
-          )}
-        </View>
 
-        <Text style={styles.heading}>{title ?? "Topic Quiz"}</Text>
-        <Text style={styles.subtitle}>
-          Select the best option for each question to update your mastery profile.
-        </Text>
-
-        {questions.length > 0 && !result && (
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
+            {questions.length > 0 && !result && (
+              <AnimatedProgressBar
+                percent={progressPct}
+                height={8}
+                trackColor="rgba(255,255,255,0.22)"
+                fillColor="#34D399"
+                style={{ marginTop: 14 }}
+              />
+            )}
           </View>
-        )}
-      </View>
+        </FadeSlideIn>
 
       {noticeMsg !== "" && <Text style={styles.notice}>{noticeMsg}</Text>}
       {loading && <ActivityIndicator color="#4F46E5" style={{ marginTop: 30 }} />}
@@ -686,20 +701,23 @@ export default function QuizScreen() {
           </View>
         </View>
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F7FB" },
-  container: { padding: 20, paddingTop: 34, paddingBottom: 44 },
+  screen: { flex: 1, backgroundColor: AppPalette.bg },
+  container: { padding: 18, paddingTop: 34, paddingBottom: 46 },
   backLink: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
-  backLinkText: { color: "#4F46E5", fontSize: 15, fontWeight: "600" },
+  backLinkText: { color: AppPalette.primary, fontSize: 15, fontWeight: "700" },
   heroCard: {
-    backgroundColor: "#4F46E5",
-    borderRadius: 20,
-    padding: 18,
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
     marginBottom: 18,
+    overflow: "hidden",
+    ...HeroShadow,
   },
   heroTop: {
     flexDirection: "row",
@@ -711,18 +729,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(255,255,255,0.2)",
+    backgroundColor: "rgba(59, 91, 219, 0.38)",
+    borderWidth: 1,
+    borderColor: "rgba(147, 197, 253, 0.35)",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
   },
-  heroBadgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "bold", letterSpacing: 0.8 },
-  progressCountText: { color: "#E0E7FF", fontSize: 12, fontWeight: "700" },
-  heading: { color: "#FFFFFF", fontSize: 22, fontWeight: "bold" },
-  subtitle: { color: "#E0E7FF", fontSize: 13, marginTop: 4, lineHeight: 18 },
+  heroBadgeText: { color: "#DBEAFE", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 },
+  progressCountText: { color: "#93C5FD", fontSize: 12, fontWeight: "700" },
+  heading: { color: "#FFFFFF", fontSize: 22, fontWeight: "800" },
+  subtitle: { color: "#CBD5E1", fontSize: 13, marginTop: 4, lineHeight: 18 },
   progressTrack: {
     height: 8,
-    backgroundColor: "rgba(255,255,255,0.25)",
+    backgroundColor: "rgba(255,255,255,0.22)",
     borderRadius: 8,
     overflow: "hidden",
     marginTop: 14,
@@ -730,12 +750,13 @@ const styles = StyleSheet.create({
   progressFill: { height: "100%", backgroundColor: "#34D399", borderRadius: 8 },
   notice: { color: "#B45309", fontSize: 12, marginBottom: 12 },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
-    padding: 16,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
+    padding: 18,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     marginBottom: 16,
+    ...CardShadow,
   },
   qHeaderRow: {
     flexDirection: "row",

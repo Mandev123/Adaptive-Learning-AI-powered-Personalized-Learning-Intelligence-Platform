@@ -13,6 +13,8 @@ import {
   View,
 } from "react-native";
 
+import { AuroraDecor, FadeSlideIn } from "../../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
 import { apiClient } from "../../services/apiClient";
 import type {
@@ -522,17 +524,22 @@ export default function TutorScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Hero Banner */}
-      <View style={styles.heroBanner}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.heroEyebrow}>AI TUTOR &amp; ASSISTANT</Text>
-          <Text style={styles.heading}>Hello, {user.displayName}</Text>
-          <Text style={styles.subtitle}>
-            Ask any study question or create a custom quiz from a prompt or uploaded notes.
-          </Text>
-        </View>
-      </View>
+    <View style={styles.container}>
+      <AuroraDecor />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Hero Banner */}
+        <FadeSlideIn delay={0}>
+          <View style={styles.heroBanner}>
+            <AuroraDecor dark />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroEyebrow}>AI TUTOR &amp; ASSISTANT</Text>
+              <Text style={styles.heading}>Hello, {user.displayName}</Text>
+              <Text style={styles.subtitle}>
+                Ask any study question or create a custom quiz from a prompt or uploaded notes.
+              </Text>
+            </View>
+          </View>
+        </FadeSlideIn>
 
       {/* Topic & Explanation Level */}
       <View style={styles.controlsCard}>
@@ -927,59 +934,65 @@ export default function TutorScreen() {
           })}
         </View>
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F7FB" },
-  content: { padding: 20, paddingTop: 32, paddingBottom: 44 },
+  container: { flex: 1, backgroundColor: AppPalette.bg },
+  content: { padding: 18, paddingTop: 32, paddingBottom: 46 },
   heroBanner: {
-    backgroundColor: "#4F46E5",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 14,
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
+    overflow: "hidden",
+    ...HeroShadow,
   },
   heroEyebrow: {
-    color: "#E0E7FF",
-    fontSize: 10,
-    fontWeight: "bold",
-    letterSpacing: 1.2,
+    color: "#93C5FD",
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    marginBottom: 4,
   },
-  heading: { fontSize: 22, fontWeight: "bold", color: "#FFFFFF", marginTop: 2 },
-  subtitle: { fontSize: 12, color: "#E0E7FF", marginTop: 2, lineHeight: 17 },
+  heading: { fontSize: 24, fontWeight: "800", color: "#FFFFFF", marginTop: 2 },
+  subtitle: { fontSize: 12.5, color: "#CBD5E1", marginTop: 4, lineHeight: 18 },
   controlsCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     marginBottom: 16,
+    ...CardShadow,
   },
-  label: { color: "#4F46E5", fontSize: 11, fontWeight: "bold", letterSpacing: 1.1, marginBottom: 8 },
+  label: { color: AppPalette.primary, fontSize: 11, fontWeight: "800", letterSpacing: 1.1, marginBottom: 8 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: AppPalette.surfaceSoft,
     paddingHorizontal: 11,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 11,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: AppPalette.borderStrong,
   },
-  chipActive: { backgroundColor: "#4F46E5", borderColor: "#4F46E5" },
-  chipText: { color: "#334155", fontSize: 12, fontWeight: "600" },
+  chipActive: { backgroundColor: AppPalette.primary, borderColor: AppPalette.primary },
+  chipText: { color: "#334155", fontSize: 12, fontWeight: "700" },
   chipTextActive: { color: "#FFFFFF" },
   chatBox: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 14,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
+    padding: 15,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     marginBottom: 16,
+    ...CardShadow,
   },
-  bubble: { padding: 12, borderRadius: 12, marginBottom: 10, maxWidth: "92%" },
-  userBubble: { backgroundColor: "#4F46E5", alignSelf: "flex-end" },
-  assistantBubble: { backgroundColor: "#F1F5F9", alignSelf: "flex-start" },
+  bubble: { padding: 12, borderRadius: 14, marginBottom: 10, maxWidth: "92%" },
+  userBubble: { backgroundColor: AppPalette.primary, alignSelf: "flex-end" },
+  assistantBubble: { backgroundColor: "#EEF2F9", alignSelf: "flex-start" },
   bubbleAttachment: {
     flexDirection: "row",
     alignItems: "center",

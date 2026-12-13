@@ -11,6 +11,8 @@ import {
 } from "react-native";
 
 import BranchTreeVisualizer from "../../components/BranchTreeVisualizer";
+import { AuroraDecor, FadeSlideIn } from "../../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
 import { getCourseLessons } from "../../config/lessonService";
 import { useAuth } from "../../context/AuthContext";
 import { apiClient } from "../../services/apiClient";
@@ -219,22 +221,29 @@ export default function BranchSimulatorScreen() {
   const simulatedRec: Recommendation | null = simResult?.recommendedNext ?? null;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <View style={styles.headerRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.eyebrow}>STUDY ROADMAP</Text>
-          <Text style={styles.heading}>Learning Path Simulator</Text>
-          <Text style={styles.subtitle}>
-            See what to study first and preview how passing topics unlocks the next ones — your real grades stay safe.
-          </Text>
-        </View>
-        {actions.length > 0 && (
-          <Pressable style={styles.resetBtn} onPress={handleResetSimulation}>
-            <Ionicons name="refresh" size={16} color="#F8FAFC" />
-            <Text style={styles.resetText}>Reset ({actions.length})</Text>
-          </Pressable>
-        )}
-      </View>
+    <View style={styles.screen}>
+      <AuroraDecor />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <FadeSlideIn delay={0}>
+          <View style={styles.heroCard}>
+            <AuroraDecor dark />
+            <View style={styles.headerRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.heroEyebrow}>STUDY ROADMAP</Text>
+                <Text style={styles.heroHeading}>Learning Path Simulator</Text>
+                <Text style={styles.heroSubtitle}>
+                  See what to study first and preview how passing topics unlocks the next ones — your real grades stay safe.
+                </Text>
+              </View>
+              {actions.length > 0 && (
+                <Pressable style={styles.resetBtn} onPress={handleResetSimulation}>
+                  <Ionicons name="refresh" size={16} color="#F8FAFC" />
+                  <Text style={styles.resetText}>Reset ({actions.length})</Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
+        </FadeSlideIn>
 
       {/* Plain-English 3-Step Guide */}
       <View style={styles.guideCard}>
@@ -678,67 +687,86 @@ export default function BranchSimulatorScreen() {
           )}
         </>
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F7FB" },
-  content: { padding: 20, paddingTop: 32, paddingBottom: 44 },
-  headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 14 },
+  screen: { flex: 1, backgroundColor: AppPalette.bg },
+  content: { padding: 18, paddingTop: 32, paddingBottom: 46 },
+  heroCard: {
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 14,
+    overflow: "hidden",
+    ...HeroShadow,
+  },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  heroEyebrow: {
+    color: "#93C5FD",
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1.6,
+    marginBottom: 4,
+  },
+  heroHeading: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  heroSubtitle: { color: "#CBD5E1", fontSize: 12.5, marginTop: 4, lineHeight: 18 },
   eyebrow: {
-    color: "#4F46E5",
+    color: AppPalette.primary,
     fontSize: 11,
     fontWeight: "bold",
     letterSpacing: 1.8,
     marginBottom: 4,
   },
-  heading: { color: "#0F172A", fontSize: 26, fontWeight: "bold" },
-  subtitle: { color: "#475569", fontSize: 13, marginTop: 4, lineHeight: 18 },
+  heading: { color: AppPalette.text, fontSize: 26, fontWeight: "bold" },
+  subtitle: { color: AppPalette.textSecondary, fontSize: 13, marginTop: 4, lineHeight: 18 },
   guideCard: {
-    backgroundColor: "#EEF2FF",
-    borderRadius: 14,
-    padding: 13,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 18,
+    padding: 15,
     borderWidth: 1,
-    borderColor: "#C7D2FE",
+    borderColor: AppPalette.border,
     marginBottom: 14,
     gap: 3,
+    ...CardShadow,
   },
-  guideTitle: { color: "#312E81", fontSize: 13, fontWeight: "bold", marginBottom: 2 },
-  guideStep: { color: "#3730A3", fontSize: 12, lineHeight: 17 },
+  guideTitle: { color: AppPalette.navy, fontSize: 13.5, fontWeight: "800", marginBottom: 3 },
+  guideStep: { color: AppPalette.textSecondary, fontSize: 12, lineHeight: 18 },
   resetBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "#4F46E5",
+    backgroundColor: AppPalette.primary,
     paddingHorizontal: 11,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 11,
   },
   resetText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   sectionLabel: {
-    color: "#4F46E5",
+    color: AppPalette.primary,
     fontSize: 11,
-    fontWeight: "bold",
+    fontWeight: "800",
     letterSpacing: 1.2,
     marginBottom: 8,
   },
   subjectRow: { marginBottom: 14 },
   subjectChip: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: AppPalette.surface,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   subjectChipActive: {
-    backgroundColor: "#EEF2FF",
-    borderColor: "#4F46E5",
+    backgroundColor: AppPalette.surfaceTintIndigo,
+    borderColor: AppPalette.primary,
   },
   subjectChipTitle: { color: "#1E293B", fontSize: 13, fontWeight: "700" },
-  subjectChipTitleActive: { color: "#312E81" },
-  subjectChipMeta: { color: "#64748B", fontSize: 11, marginTop: 2 },
+  subjectChipTitleActive: { color: AppPalette.navy },
+  subjectChipMeta: { color: AppPalette.textMuted, fontSize: 11, marginTop: 2 },
   modeRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   modePill: {
     flex: 1,
@@ -746,27 +774,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: AppPalette.surface,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    paddingVertical: 9,
+    borderColor: AppPalette.border,
+    borderRadius: 13,
+    paddingVertical: 10,
   },
-  modePillActive: { backgroundColor: "#4F46E5", borderColor: "#4F46E5" },
+  modePillActive: { backgroundColor: AppPalette.primary, borderColor: AppPalette.primary },
   modeText: { color: "#475569", fontSize: 12, fontWeight: "700" },
   modeTextActive: { color: "#FFFFFF" },
   errorText: { color: "#DC2626", fontSize: 13, marginBottom: 12 },
   kpiRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   kpiBox: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 14,
     padding: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     alignItems: "center",
+    ...CardShadow,
   },
-  kpiVal: { color: "#2563EB", fontSize: 18, fontWeight: "bold" },
+  kpiVal: { color: AppPalette.primary, fontSize: 18, fontWeight: "800" },
   kpiLabel: { color: "#64748B", fontSize: 10, marginTop: 2 },
   impactCard: {
     backgroundColor: "#ECFDF5",

@@ -11,6 +11,8 @@ import {
   View,
 } from "react-native";
 
+import { AuroraDecor, FadeSlideIn } from "../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../services/apiClient";
 import type { ExamForecastResponse, StudyPlan } from "../types/domain";
@@ -194,16 +196,24 @@ export default function PlannerScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <Pressable onPress={() => router.back()} style={styles.backLink}>
-        <Ionicons name="arrow-back" size={18} color="#4F46E5" />
-        <Text style={styles.backLinkText}>Back</Text>
-      </Pressable>
+    <View style={styles.screen}>
+      <AuroraDecor />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <Pressable onPress={() => router.back()} style={styles.backLink}>
+          <Ionicons name="arrow-back" size={18} color={AppPalette.primary} />
+          <Text style={styles.backLinkText}>Back</Text>
+        </Pressable>
 
-      <Text style={styles.heading}>Study Planner</Text>
-      <Text style={styles.subtitle}>
-        Personalized daily tasks tailored to your exam dates and topic progress.
-      </Text>
+        <FadeSlideIn delay={0}>
+          <View style={styles.heroBanner}>
+            <AuroraDecor dark />
+            <Text style={styles.heroEyebrow}>EXAM READINESS &amp; SCHEDULE</Text>
+            <Text style={styles.heading}>Study Planner</Text>
+            <Text style={styles.subtitle}>
+              Personalized daily tasks tailored to your exam dates and topic progress.
+            </Text>
+          </View>
+        </FadeSlideIn>
 
       {forecast && (
         <View style={styles.forecastCard}>
@@ -310,32 +320,49 @@ export default function PlannerScreen() {
           </View>
         ))
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F7FB" },
-  container: { padding: 20, paddingTop: 34, paddingBottom: 40 },
-  backLink: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 10 },
-  backLinkText: { color: "#4F46E5", fontSize: 15, fontWeight: "600" },
-  heading: { color: "#0F172A", fontSize: 25, fontWeight: "bold" },
-  subtitle: { color: "#64748B", fontSize: 13, marginTop: 4, marginBottom: 18 },
+  screen: { flex: 1, backgroundColor: AppPalette.bg },
+  container: { padding: 18, paddingTop: 34, paddingBottom: 46 },
+  backLink: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
+  backLinkText: { color: AppPalette.primary, fontSize: 15, fontWeight: "700" },
+  heroBanner: {
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
+    overflow: "hidden",
+    ...HeroShadow,
+  },
+  heroEyebrow: {
+    color: "#93C5FD",
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
+  heading: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  subtitle: { color: "#CBD5E1", fontSize: 12.5, marginTop: 4, lineHeight: 18 },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     marginBottom: 16,
+    ...CardShadow,
   },
-  label: { color: "#4F46E5", fontSize: 11, fontWeight: "bold", marginBottom: 10, letterSpacing: 1 },
+  label: { color: AppPalette.primary, fontSize: 11, fontWeight: "800", marginBottom: 10, letterSpacing: 1 },
   input: {
-    backgroundColor: "#F8FAFC",
-    borderRadius: 10,
+    backgroundColor: AppPalette.surfaceSoft,
+    borderRadius: 11,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    color: "#0F172A",
+    borderColor: AppPalette.borderStrong,
+    color: AppPalette.text,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 10,
@@ -343,15 +370,15 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", gap: 10 },
   primaryBtn: {
-    backgroundColor: "#4F46E5",
-    paddingVertical: 12,
-    borderRadius: 10,
+    backgroundColor: AppPalette.primary,
+    paddingVertical: 13,
+    borderRadius: 12,
     alignItems: "center",
   },
   primaryBtnText: { color: "#FFFFFF", fontWeight: "bold", fontSize: 14 },
   status: { color: "#059669", fontSize: 12, marginTop: 8, fontWeight: "600" },
-  planTitle: { color: "#0F172A", fontSize: 17, fontWeight: "bold" },
-  planMeta: { color: "#64748B", fontSize: 12, marginTop: 2, marginBottom: 10 },
+  planTitle: { color: AppPalette.text, fontSize: 17, fontWeight: "800" },
+  planMeta: { color: AppPalette.textMuted, fontSize: 12, marginTop: 2, marginBottom: 10 },
   taskRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -360,17 +387,18 @@ const styles = StyleSheet.create({
     borderTopColor: "#F1F5F9",
     gap: 10,
   },
-  taskTitle: { color: "#0F172A", fontSize: 13, fontWeight: "600" },
+  taskTitle: { color: AppPalette.text, fontSize: 13, fontWeight: "600" },
   taskDone: { color: "#059669", textDecorationLine: "line-through" },
-  taskMeta: { color: "#64748B", fontSize: 11, marginTop: 2 },
-  taskAction: { color: "#4F46E5", fontSize: 12, fontWeight: "bold" },
+  taskMeta: { color: AppPalette.textMuted, fontSize: 11, marginTop: 2 },
+  taskAction: { color: AppPalette.primary, fontSize: 12, fontWeight: "bold" },
   forecastCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#C7D2FE",
+    borderColor: AppPalette.border,
     marginBottom: 16,
+    ...CardShadow,
   },
   forecastRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
   forecastStat: {

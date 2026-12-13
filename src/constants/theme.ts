@@ -1,6 +1,5 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * LEARNMIND AI — Midnight Sapphire & Aurora Glass Design System.
  */
 
 import '@/global.css';
@@ -10,38 +9,43 @@ import { Platform } from 'react-native';
 export const Colors = {
   light: {
     text: '#0F172A',
-    background: '#F4F7FB',
+    background: '#EEF2F9',
     backgroundElement: '#FFFFFF',
-    backgroundSelected: '#E2E8F0',
+    backgroundSelected: '#E0E7F5',
     textSecondary: '#475569',
   },
   dark: {
     text: '#0F172A',
-    background: '#F4F7FB',
+    background: '#EEF2F9',
     backgroundElement: '#FFFFFF',
-    backgroundSelected: '#E2E8F0',
+    backgroundSelected: '#E0E7F5',
     textSecondary: '#475569',
   },
 } as const;
 
 export const AppPalette = {
-  bg: '#F4F7FB',
+  bg: '#EEF2F9',
+  navy: '#172238',
+  navyDeep: '#0F172A',
+  navySoft: '#1E2D4D',
   surface: '#FFFFFF',
-  surfaceSoft: '#F8FAFC',
+  surfaceSoft: '#F8FAFF',
   surfaceTintBlue: '#EFF6FF',
   surfaceTintIndigo: '#EEF2FF',
+  surfaceTintCyan: '#ECFEFF',
   surfaceTintGreen: '#ECFDF5',
   surfaceTintAmber: '#FFFBEB',
   surfaceTintRose: '#FEF2F2',
   surfaceTintPurple: '#F5F3FF',
-  border: '#E2E8F0',
-  borderStrong: '#CBD5E1',
+  border: '#DCE5F3',
+  borderStrong: '#C5D3EA',
   text: '#0F172A',
   textSecondary: '#475569',
   textMuted: '#64748B',
-  primary: '#4F46E5',
+  primary: '#3B5BDB',
+  primaryDeep: '#2B44B8',
   primaryBlue: '#2563EB',
-  sky: '#0284C7',
+  sky: '#0EA5E9',
   emerald: '#10B981',
   emeraldDark: '#047857',
   amber: '#D97706',
@@ -50,17 +54,43 @@ export const AppPalette = {
   purple: '#7C3AED',
 } as const;
 
+export const CardShadow = Platform.select({
+  ios: {
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.07,
+    shadowRadius: 16,
+  },
+  android: {
+    elevation: 4,
+  },
+  default: {
+    boxShadow: '0 8px 24px rgba(15, 23, 42, 0.07)',
+  },
+}) as Record<string, unknown>;
+
+export const HeroShadow = Platform.select({
+  ios: {
+    shadowColor: '#172238',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.22,
+    shadowRadius: 22,
+  },
+  android: {
+    elevation: 8,
+  },
+  default: {
+    boxShadow: '0 14px 32px rgba(23, 34, 56, 0.22)',
+  },
+}) as Record<string, unknown>;
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {

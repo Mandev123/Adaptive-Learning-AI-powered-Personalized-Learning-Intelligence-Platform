@@ -11,6 +11,12 @@ import {
 } from "react-native";
 
 import {
+  AuroraDecor,
+  FadeSlideIn,
+  ScalePressable,
+} from "../../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../../constants/theme";
+import {
   getCourseLessons,
   getCourses,
   getCourseTopics,
@@ -54,165 +60,196 @@ export default function LessonsScreen() {
   );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.heading}>My Learning</Text>
-      <Text style={styles.subtitle}>
-        Explore courses, prerequisite topic map, lessons, and quizzes.
-      </Text>
-
-      {isSample && (
-        <Text style={styles.warning}>
-          Offline / Sample Mode: showing saved curriculum data.
-        </Text>
-      )}
-
-      {/* Course Selector */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.courseRow}
-        contentContainerStyle={{ gap: 8 }}
-      >
-        {courses.map((course) => {
-          const active = course.courseId === selectedCourseId;
-          return (
-            <Pressable
-              key={course.courseId}
-              style={[styles.courseChip, active && styles.courseChipActive]}
-              onPress={() => setSelectedCourseId(course.courseId)}
-            >
-              <Text style={[styles.courseChipText, active && styles.courseChipTextActive]}>
-                {course.title}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      {/* Prerequisite Topic Map */}
-      {topics.length > 0 && (
-        <View style={styles.mapCard}>
-          <View style={styles.mapHeaderRow}>
-            <Text style={styles.sectionLabel}>PREREQUISITE KNOWLEDGE GRAPH</Text>
-            <Pressable
-              style={styles.simLinkBtn}
-              onPress={() =>
-                router.push({
-                  pathname: "/simulate",
-                  params: { courseId: selectedCourseId },
-                })
-              }
-            >
-              <Ionicons name="git-branch-outline" size={14} color="#4F46E5" />
-              <Text style={styles.simLinkText}>Branch Simulator →</Text>
-            </Pressable>
+    <View style={styles.container}>
+      <AuroraDecor />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <FadeSlideIn delay={0}>
+          <View style={styles.heroHeader}>
+            <AuroraDecor dark />
+            <Text style={styles.eyebrow}>CURRICULUM &amp; GRAPH</Text>
+            <Text style={styles.heading}>My Learning</Text>
+            <Text style={styles.subtitle}>
+              Explore courses, prerequisite topic maps, lessons, and adaptive quizzes.
+            </Text>
           </View>
-          {topics.map((topic, idx) => {
-            const masteryPct = Math.round((topic.masteryEstimate ?? 0.25) * 100);
-            const prereqEdges = edges.filter((e) => e.toTopicId === topic.topicId);
-            return (
-              <View key={topic.topicId} style={styles.topicNode}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.topicTitle}>
-                    {idx + 1}. {topic.title}
+        </FadeSlideIn>
+
+        {isSample && (
+          <Text style={styles.warning}>
+            Offline / Sample Mode: showing saved curriculum data.
+          </Text>
+        )}
+
+        {/* Course Selector */}
+        <FadeSlideIn delay={60}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.courseRow}
+            contentContainerStyle={{ gap: 8 }}
+          >
+            {courses.map((course) => {
+              const active = course.courseId === selectedCourseId;
+              return (
+                <ScalePressable
+                  key={course.courseId}
+                  style={[styles.courseChip, active && styles.courseChipActive]}
+                  onPress={() => setSelectedCourseId(course.courseId)}
+                >
+                  <Text style={[styles.courseChipText, active && styles.courseChipTextActive]}>
+                    {course.title}
                   </Text>
-                  {prereqEdges.length > 0 && (
-                    <Text style={styles.topicPrereq}>
-                      Requires: {prereqEdges.map((e) => e.fromTopicId.replace("topic_", "")).join(", ")}
-                    </Text>
-                  )}
-                </View>
-                <Pressable
-                  style={styles.quizMiniBtn}
+                </ScalePressable>
+              );
+            })}
+          </ScrollView>
+        </FadeSlideIn>
+
+        {/* Prerequisite Topic Map */}
+        {topics.length > 0 && (
+          <FadeSlideIn delay={110}>
+            <View style={styles.mapCard}>
+              <View style={styles.mapHeaderRow}>
+                <Text style={styles.sectionLabel}>PREREQUISITE KNOWLEDGE GRAPH</Text>
+                <ScalePressable
+                  style={styles.simLinkBtn}
                   onPress={() =>
                     router.push({
-                      pathname: "/quiz",
-                      params: {
-                        assessmentId: topic.topicId,
-                        topicId: topic.topicId,
-                        courseId: topic.courseId,
-                        title: topic.title,
-                      },
+                      pathname: "/simulate",
+                      params: { courseId: selectedCourseId },
                     })
                   }
                 >
-                  <Text style={styles.quizMiniText}>{masteryPct}% · Quiz</Text>
-                </Pressable>
+                  <Ionicons name="git-branch-outline" size={14} color={AppPalette.primary} />
+                  <Text style={styles.simLinkText}>Branch Simulator →</Text>
+                </ScalePressable>
               </View>
-            );
-          })}
-        </View>
-      )}
+              {topics.map((topic, idx) => {
+                const masteryPct = Math.round((topic.masteryEstimate ?? 0.25) * 100);
+                const prereqEdges = edges.filter((e) => e.toTopicId === topic.topicId);
+                return (
+                  <View key={topic.topicId} style={styles.topicNode}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.topicTitle}>
+                        {idx + 1}. {topic.title}
+                      </Text>
+                      {prereqEdges.length > 0 && (
+                        <Text style={styles.topicPrereq}>
+                          Requires: {prereqEdges.map((e) => e.fromTopicId.replace("topic_", "")).join(", ")}
+                        </Text>
+                      )}
+                    </View>
+                    <ScalePressable
+                      style={styles.quizMiniBtn}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/quiz",
+                          params: {
+                            assessmentId: topic.topicId,
+                            topicId: topic.topicId,
+                            courseId: topic.courseId,
+                            title: topic.title,
+                          },
+                        })
+                      }
+                    >
+                      <Text style={styles.quizMiniText}>{masteryPct}% · Quiz</Text>
+                    </ScalePressable>
+                  </View>
+                );
+              })}
+            </View>
+          </FadeSlideIn>
+        )}
 
-      {/* Lessons List */}
-      <Text style={styles.sectionHeading}>Lessons</Text>
+        {/* Lessons List */}
+        <FadeSlideIn delay={160}>
+          <Text style={styles.sectionHeading}>Lessons</Text>
 
-      {loading ? (
-        <ActivityIndicator color="#4F46E5" style={{ marginTop: 20 }} />
-      ) : lessons.length === 0 ? (
-        <Text style={styles.emptyText}>No lessons available for this course yet.</Text>
-      ) : (
-        lessons.map((lesson) => (
-          <View key={lesson.lessonId || lesson.id} style={styles.lessonBlock}>
-            <LessonCard
-              title={lesson.title}
-              difficulty={`${lesson.difficulty} · ${lesson.estimatedMinutes} min`}
-              progress={lesson.progress ?? 0}
-              onPress={() =>
-                router.push({
-                  pathname: "/lesson",
-                  params: {
-                    lessonId: lesson.lessonId || lesson.id,
-                    title: lesson.title,
-                    difficulty: lesson.difficulty,
-                    progress: String(lesson.progress ?? 0),
-                  },
-                })
-              }
-            />
-            {lesson.completed && (
-              <View style={styles.completedBadge}>
-                <Ionicons name="checkmark-circle" size={14} color="#34D399" />
-                <Text style={styles.completedText}>Lesson viewed/completed</Text>
+          {loading ? (
+            <ActivityIndicator color={AppPalette.primary} style={{ marginTop: 20 }} />
+          ) : lessons.length === 0 ? (
+            <Text style={styles.emptyText}>No lessons available for this course yet.</Text>
+          ) : (
+            lessons.map((lesson) => (
+              <View key={lesson.lessonId || lesson.id} style={styles.lessonBlock}>
+                <LessonCard
+                  title={lesson.title}
+                  difficulty={`${lesson.difficulty} · ${lesson.estimatedMinutes} min`}
+                  progress={lesson.progress ?? 0}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/lesson",
+                      params: {
+                        lessonId: lesson.lessonId || lesson.id,
+                        title: lesson.title,
+                        difficulty: lesson.difficulty,
+                        progress: String(lesson.progress ?? 0),
+                      },
+                    })
+                  }
+                />
+                {lesson.completed && (
+                  <View style={styles.completedBadge}>
+                    <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                    <Text style={styles.completedText}>Lesson viewed/completed</Text>
+                  </View>
+                )}
               </View>
-            )}
-          </View>
-        ))
-      )}
-    </ScrollView>
+            ))
+          )}
+        </FadeSlideIn>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F7FB" },
-  content: { padding: 20, paddingTop: 32, paddingBottom: 40 },
-  heading: { fontSize: 28, fontWeight: "bold", color: "#0F172A", marginBottom: 6 },
-  subtitle: { fontSize: 14, color: "#475569", marginBottom: 16 },
+  container: { flex: 1, backgroundColor: AppPalette.bg },
+  content: { padding: 18, paddingTop: 32, paddingBottom: 44 },
+  heroHeader: {
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
+    overflow: "hidden",
+    ...HeroShadow,
+  },
+  eyebrow: {
+    color: "#93C5FD",
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1.6,
+    marginBottom: 4,
+  },
+  heading: { fontSize: 26, fontWeight: "800", color: "#FFFFFF", marginBottom: 4 },
+  subtitle: { fontSize: 13, color: "#CBD5E1", lineHeight: 19 },
   warning: { color: "#B45309", fontSize: 12, marginBottom: 12 },
-  courseRow: { marginBottom: 18 },
+  courseRow: { marginBottom: 16 },
   courseChip: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: AppPalette.surface,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 13,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
   },
-  courseChipActive: { backgroundColor: "#4F46E5", borderColor: "#4F46E5" },
-  courseChipText: { color: "#334155", fontSize: 13, fontWeight: "600" },
+  courseChipActive: { backgroundColor: AppPalette.primary, borderColor: AppPalette.primary },
+  courseChipText: { color: "#334155", fontSize: 13, fontWeight: "700" },
   courseChipTextActive: { color: "#FFFFFF" },
   mapCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     marginBottom: 20,
+    ...CardShadow,
   },
   sectionLabel: {
-    color: "#4F46E5",
+    color: AppPalette.primary,
     fontSize: 11,
-    fontWeight: "bold",
+    fontWeight: "800",
     letterSpacing: 1.2,
   },
   mapHeaderRow: {
@@ -226,14 +263,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#EEF2FF",
+    backgroundColor: AppPalette.surfaceTintIndigo,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 9,
     borderWidth: 1,
     borderColor: "#C7D2FE",
   },
-  simLinkText: { color: "#4F46E5", fontSize: 11, fontWeight: "bold" },
+  simLinkText: { color: AppPalette.primary, fontSize: 11, fontWeight: "800" },
   topicNode: {
     flexDirection: "row",
     alignItems: "center",
@@ -242,19 +279,19 @@ const styles = StyleSheet.create({
     borderTopColor: "#F1F5F9",
     gap: 10,
   },
-  topicTitle: { color: "#0F172A", fontSize: 14, fontWeight: "600" },
-  topicPrereq: { color: "#64748B", fontSize: 11, marginTop: 2 },
+  topicTitle: { color: AppPalette.text, fontSize: 14, fontWeight: "700" },
+  topicPrereq: { color: AppPalette.textMuted, fontSize: 11, marginTop: 2 },
   quizMiniBtn: {
-    backgroundColor: "#EFF6FF",
-    paddingHorizontal: 10,
+    backgroundColor: AppPalette.surfaceTintBlue,
+    paddingHorizontal: 11,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 9,
     borderWidth: 1,
     borderColor: "#BFDBFE",
   },
-  quizMiniText: { color: "#2563EB", fontSize: 12, fontWeight: "bold" },
-  sectionHeading: { color: "#0F172A", fontSize: 20, fontWeight: "bold", marginBottom: 6 },
-  emptyText: { color: "#64748B", marginTop: 12 },
+  quizMiniText: { color: AppPalette.primary, fontSize: 12, fontWeight: "800" },
+  sectionHeading: { color: AppPalette.text, fontSize: 20, fontWeight: "800", marginBottom: 4 },
+  emptyText: { color: AppPalette.textMuted, marginTop: 12 },
   lessonBlock: { marginBottom: 8 },
   completedBadge: {
     flexDirection: "row",

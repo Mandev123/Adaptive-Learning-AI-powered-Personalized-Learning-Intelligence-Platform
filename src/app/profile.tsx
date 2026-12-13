@@ -10,6 +10,8 @@ import {
   View,
 } from "react-native";
 
+import { AuroraDecor, FadeSlideIn } from "../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../services/apiClient";
 import type { UserProfile } from "../types/domain";
@@ -100,35 +102,40 @@ export default function ProfileScreen() {
     .join("");
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <Pressable onPress={() => router.back()} style={styles.backLink}>
-        <Ionicons name="arrow-back" size={18} color="#4F46E5" />
-        <Text style={styles.backLinkText}>Back</Text>
-      </Pressable>
-
-      {/* Profile Header Card */}
-      <View style={styles.profileHero}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials || "M"}</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.heading}>{user.displayName}</Text>
-          <Text style={styles.email}>{user.email}</Text>
-          <View style={styles.rolePill}>
-            <Text style={styles.rolePillText}>
-              {user.role === "teacher"
-                ? "Professor"
-                : user.role === "admin"
-                  ? "Administrator"
-                  : "Student"}
-            </Text>
-          </View>
-        </View>
-        <Pressable style={styles.signOutBtn} onPress={() => void handleSignOut()}>
-          <Ionicons name="log-out-outline" size={16} color="#DC2626" />
-          <Text style={styles.signOutText}>Sign Out</Text>
+    <View style={styles.screen}>
+      <AuroraDecor />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <Pressable onPress={() => router.back()} style={styles.backLink}>
+          <Ionicons name="arrow-back" size={18} color={AppPalette.primary} />
+          <Text style={styles.backLinkText}>Back</Text>
         </Pressable>
-      </View>
+
+        {/* Profile Header Card */}
+        <FadeSlideIn delay={0}>
+          <View style={styles.profileHero}>
+            <AuroraDecor dark />
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{initials || "M"}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heading}>{user.displayName}</Text>
+              <Text style={styles.email}>{user.email}</Text>
+              <View style={styles.rolePill}>
+                <Text style={styles.rolePillText}>
+                  {user.role === "teacher"
+                    ? "Professor"
+                    : user.role === "admin"
+                      ? "Administrator"
+                      : "Student"}
+                </Text>
+              </View>
+            </View>
+            <Pressable style={styles.signOutBtn} onPress={() => void handleSignOut()}>
+              <Ionicons name="log-out-outline" size={16} color="#FCA5A5" />
+              <Text style={styles.signOutText}>Sign Out</Text>
+            </Pressable>
+          </View>
+        </FadeSlideIn>
 
       {/* Study Preferences */}
       <View style={styles.card}>
@@ -203,67 +210,73 @@ export default function ProfileScreen() {
           </View>
         )}
       </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F7FB" },
-  container: { padding: 20, paddingTop: 34, paddingBottom: 44 },
+  screen: { flex: 1, backgroundColor: AppPalette.bg },
+  container: { padding: 18, paddingTop: 34, paddingBottom: 46 },
   backLink: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
-  backLinkText: { color: "#4F46E5", fontSize: 15, fontWeight: "600" },
+  backLinkText: { color: AppPalette.primary, fontSize: 15, fontWeight: "700" },
   profileHero: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 18,
     marginBottom: 16,
+    overflow: "hidden",
+    ...HeroShadow,
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: "#4F46E5",
+    width: 54,
+    height: 54,
+    borderRadius: 18,
+    backgroundColor: AppPalette.primary,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(147, 197, 253, 0.35)",
   },
   avatarText: { color: "#FFFFFF", fontSize: 20, fontWeight: "bold" },
-  heading: { color: "#0F172A", fontSize: 20, fontWeight: "bold" },
-  email: { color: "#64748B", fontSize: 12, marginTop: 2 },
+  heading: { color: "#FFFFFF", fontSize: 20, fontWeight: "800" },
+  email: { color: "#CBD5E1", fontSize: 12, marginTop: 2 },
   rolePill: {
     alignSelf: "flex-start",
-    backgroundColor: "#EEF2FF",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    marginTop: 5,
+    backgroundColor: "rgba(59, 91, 219, 0.38)",
+    borderWidth: 1,
+    borderColor: "rgba(147, 197, 253, 0.35)",
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 10,
+    marginTop: 6,
   },
-  rolePillText: { color: "#4F46E5", fontSize: 11, fontWeight: "bold" },
+  rolePillText: { color: "#DBEAFE", fontSize: 11, fontWeight: "800" },
   signOutBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#FEF2F2",
+    backgroundColor: "rgba(220, 38, 38, 0.22)",
     borderWidth: 1,
-    borderColor: "#FECACA",
+    borderColor: "rgba(252, 165, 165, 0.4)",
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 11,
   },
-  signOutText: { color: "#DC2626", fontSize: 12, fontWeight: "bold" },
+  signOutText: { color: "#FECACA", fontSize: 12, fontWeight: "bold" },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
     marginBottom: 16,
+    ...CardShadow,
   },
-  label: { color: "#4F46E5", fontSize: 11, fontWeight: "bold", marginBottom: 10, letterSpacing: 1 },
+  label: { color: AppPalette.primary, fontSize: 11, fontWeight: "800", marginBottom: 10, letterSpacing: 1 },
   goalLabel: { color: "#334155", fontSize: 13, fontWeight: "600", marginBottom: 8 },
   goalRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   goalChip: {

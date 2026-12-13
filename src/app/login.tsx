@@ -11,6 +11,8 @@ import {
   View,
 } from "react-native";
 
+import { AuroraDecor, FadeSlideIn, ScalePressable } from "../components/MotionPrimitives";
+import { AppPalette, CardShadow, HeroShadow } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
 
 type AuthMode = "login" | "register" | "forgot";
@@ -49,7 +51,6 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<"student" | "teacher">("student");
 
-  // Forgot password state
   const [resetRequested, setResetRequested] = useState(false);
   const [resetCode, setResetCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -142,293 +143,334 @@ export default function LoginScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <View style={styles.card}>
-        {/* Brand Header */}
-        <View style={styles.brandRow}>
-          <View style={styles.logoCircle}>
-            <Ionicons name="sparkles" size={26} color="#FFFFFF" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.brandTag}>PERSONALIZED LEARNING PLATFORM</Text>
-            <Text style={styles.title}>
+    <View style={styles.screen}>
+      <AuroraDecor />
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Graphical Midnight Sapphire Hero */}
+        <FadeSlideIn delay={0}>
+          <View style={styles.heroHeader}>
+            <AuroraDecor dark />
+            <View style={styles.heroBadgeRow}>
+              <View style={styles.logoCircle}>
+                <Ionicons name="school" size={24} color="#FFFFFF" />
+              </View>
+              <View style={styles.heroPill}>
+                <Text style={styles.heroPillText}>LEARNMIND AI · SMART CAMPUS</Text>
+              </View>
+            </View>
+            <Text style={styles.heroTitle}>
               {mode === "login"
                 ? "Welcome back"
                 : mode === "register"
                   ? "Create your account"
                   : "Reset your password"}
             </Text>
-          </View>
-        </View>
-
-        <Text style={styles.subtitle}>
-          {mode === "login"
-            ? "Sign in to continue your lessons, quizzes, AI tutor, and revision schedule."
-            : mode === "register"
-              ? "Join as a student or professor to track personalized progress."
-              : "Recover access to your learning account in two quick steps."}
-        </Text>
-
-        {/* Mode Switcher */}
-        <View style={styles.tabRow}>
-          <Pressable
-            style={[styles.tabBtn, mode === "login" && styles.tabBtnActive]}
-            onPress={() => {
-              setMode("login");
-              setErrorMsg("");
-              setInfoMsg("");
-            }}
-          >
-            <Text style={[styles.tabText, mode === "login" && styles.tabTextActive]}>
-              Sign In
+            <Text style={styles.heroSubtitle}>
+              {mode === "login"
+                ? "Sign in to continue your adaptive lessons, quizzes, flashcards, and Digital Twin."
+                : mode === "register"
+                  ? "Join as a student or professor to track personalized mastery."
+                  : "Recover access to your learning account in two quick steps."}
             </Text>
-          </Pressable>
-          <Pressable
-            style={[styles.tabBtn, mode === "register" && styles.tabBtnActive]}
-            onPress={() => {
-              setMode("register");
-              setErrorMsg("");
-              setInfoMsg("");
-            }}
-          >
-            <Text style={[styles.tabText, mode === "register" && styles.tabTextActive]}>
-              Create Account
-            </Text>
-          </Pressable>
-        </View>
-
-        {errorMsg !== "" && (
-          <View style={styles.errorBox}>
-            <Ionicons name="alert-circle" size={16} color="#DC2626" />
-            <Text style={styles.errorText}>{errorMsg}</Text>
           </View>
-        )}
+        </FadeSlideIn>
 
-        {infoMsg !== "" && (
-          <View style={styles.infoBox}>
-            <Ionicons name="checkmark-circle" size={16} color="#059669" />
-            <Text style={styles.infoText}>{infoMsg}</Text>
-          </View>
-        )}
-
-        {/* Form Fields */}
-        {mode === "register" && (
-          <>
-            <Text style={styles.fieldLabel}>Full Name</Text>
-            <TextInput
-              style={styles.input}
-              value={displayName}
-              onChangeText={setDisplayName}
-              placeholder="e.g., Mandev"
-              placeholderTextColor="#94A3B8"
-            />
-            <Text style={styles.fieldLabel}>Role</Text>
-            <View style={styles.roleRow}>
-              {(["student", "teacher"] as const).map((r) => (
-                <Pressable
-                  key={r}
-                  style={[styles.roleChip, role === r && styles.roleChipActive]}
-                  onPress={() => setRole(r)}
-                >
-                  <Text style={[styles.roleText, role === r && styles.roleTextActive]}>
-                    {r === "student" ? "Student" : "Professor"}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </>
-        )}
-
-        <Text style={styles.fieldLabel}>Email or Username</Text>
-        <TextInput
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          placeholder="mandev@learnmind.edu"
-          placeholderTextColor="#94A3B8"
-        />
-
-        {mode !== "forgot" && (
-          <>
-            <Text style={styles.fieldLabel}>Password</Text>
-            <View style={styles.passwordWrap}>
-              <TextInput
-                style={styles.passwordInput}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                placeholder="Enter password"
-                placeholderTextColor="#94A3B8"
-              />
+        {/* Elevated Glass-White Auth Card */}
+        <FadeSlideIn delay={80}>
+          <View style={styles.card}>
+            <View style={styles.tabRow}>
               <Pressable
-                style={styles.eyeBtn}
-                onPress={() => setShowPassword((prev) => !prev)}
+                style={[styles.tabBtn, mode === "login" && styles.tabBtnActive]}
+                onPress={() => {
+                  setMode("login");
+                  setErrorMsg("");
+                  setInfoMsg("");
+                }}
               >
-                <Ionicons
-                  name={showPassword ? "eye-off-outline" : "eye-outline"}
-                  size={19}
-                  color="#64748B"
-                />
+                <Text style={[styles.tabText, mode === "login" && styles.tabTextActive]}>
+                  Sign In
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[styles.tabBtn, mode === "register" && styles.tabBtnActive]}
+                onPress={() => {
+                  setMode("register");
+                  setErrorMsg("");
+                  setInfoMsg("");
+                }}
+              >
+                <Text style={[styles.tabText, mode === "register" && styles.tabTextActive]}>
+                  Create Account
+                </Text>
               </Pressable>
             </View>
-          </>
-        )}
 
-        {mode === "forgot" && resetRequested && (
-          <>
-            <Text style={styles.fieldLabel}>Verification Code</Text>
+            {errorMsg !== "" && (
+              <View style={styles.errorBox}>
+                <Ionicons name="alert-circle" size={16} color="#DC2626" />
+                <Text style={styles.errorText}>{errorMsg}</Text>
+              </View>
+            )}
+
+            {infoMsg !== "" && (
+              <View style={styles.infoBox}>
+                <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                <Text style={styles.infoText}>{infoMsg}</Text>
+              </View>
+            )}
+
+            {mode === "register" && (
+              <>
+                <Text style={styles.fieldLabel}>Full Name</Text>
+                <TextInput
+                  style={styles.input}
+                  value={displayName}
+                  onChangeText={setDisplayName}
+                  placeholder="e.g., Mandev"
+                  placeholderTextColor="#94A3B8"
+                />
+                <Text style={styles.fieldLabel}>Role</Text>
+                <View style={styles.roleRow}>
+                  {(["student", "teacher"] as const).map((r) => (
+                    <Pressable
+                      key={r}
+                      style={[styles.roleChip, role === r && styles.roleChipActive]}
+                      onPress={() => setRole(r)}
+                    >
+                      <Text style={[styles.roleText, role === r && styles.roleTextActive]}>
+                        {r === "student" ? "Student" : "Professor"}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </>
+            )}
+
+            <Text style={styles.fieldLabel}>Email or Username</Text>
             <TextInput
               style={styles.input}
-              value={resetCode}
-              onChangeText={setResetCode}
-              keyboardType="numeric"
-              placeholder="6-digit code (e.g., 482910)"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              placeholder="mandev@learnmind.edu"
               placeholderTextColor="#94A3B8"
             />
-            <Text style={styles.fieldLabel}>New Password</Text>
-            <TextInput
-              style={styles.input}
-              value={newPassword}
-              onChangeText={setNewPassword}
-              secureTextEntry
-              placeholder="At least 6 characters"
-              placeholderTextColor="#94A3B8"
-            />
-          </>
-        )}
 
-        {mode === "login" && (
-          <Pressable
-            style={styles.forgotLink}
-            onPress={() => {
-              setMode("forgot");
-              setResetRequested(false);
-              setErrorMsg("");
-              setInfoMsg("");
-            }}
-          >
-            <Text style={styles.forgotLinkText}>Forgot password?</Text>
-          </Pressable>
-        )}
+            {mode !== "forgot" && (
+              <>
+                <Text style={styles.fieldLabel}>Password</Text>
+                <View style={styles.passwordWrap}>
+                  <TextInput
+                    style={styles.passwordInput}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry={!showPassword}
+                    placeholder="Enter password"
+                    placeholderTextColor="#94A3B8"
+                  />
+                  <Pressable
+                    style={styles.eyeBtn}
+                    onPress={() => setShowPassword((prev) => !prev)}
+                  >
+                    <Ionicons
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      size={19}
+                      color="#64748B"
+                    />
+                  </Pressable>
+                </View>
+              </>
+            )}
 
-        {/* Primary Submit Button */}
-        <Pressable
-          style={[styles.primaryBtn, busy && { opacity: 0.7 }]}
-          disabled={busy}
-          onPress={() => {
-            if (mode === "login") void handleSignIn();
-            else if (mode === "register") void handleRegister();
-            else void handleForgotStep();
-          }}
-        >
-          {busy ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.primaryBtnText}>
-              {mode === "login"
-                ? "Sign In"
-                : mode === "register"
-                  ? "Create Account"
-                  : resetRequested
-                    ? "Save New Password"
-                    : "Send Verification Code"}
-            </Text>
-          )}
-        </Pressable>
+            {mode === "forgot" && resetRequested && (
+              <>
+                <Text style={styles.fieldLabel}>Verification Code</Text>
+                <TextInput
+                  style={styles.input}
+                  value={resetCode}
+                  onChangeText={setResetCode}
+                  keyboardType="numeric"
+                  placeholder="6-digit code (e.g., 482910)"
+                  placeholderTextColor="#94A3B8"
+                />
+                <Text style={styles.fieldLabel}>New Password</Text>
+                <TextInput
+                  style={styles.input}
+                  value={newPassword}
+                  onChangeText={setNewPassword}
+                  secureTextEntry
+                  placeholder="At least 6 characters"
+                  placeholderTextColor="#94A3B8"
+                />
+              </>
+            )}
 
-        {mode === "forgot" && (
-          <Pressable
-            style={styles.backToLogin}
-            onPress={() => {
-              setMode("login");
-              setResetRequested(false);
-              setErrorMsg("");
-            }}
-          >
-            <Text style={styles.backToLoginText}>← Back to Sign In</Text>
-          </Pressable>
-        )}
-      </View>
+            {mode === "login" && (
+              <Pressable
+                style={styles.forgotLink}
+                onPress={() => {
+                  setMode("forgot");
+                  setResetRequested(false);
+                  setErrorMsg("");
+                  setInfoMsg("");
+                }}
+              >
+                <Text style={styles.forgotLinkText}>Forgot password?</Text>
+              </Pressable>
+            )}
 
-      {/* Quick 1-Tap Sign In for Students & Professors */}
-      <View style={styles.quickCard}>
-        <Text style={styles.quickTitle}>Quick Sign-In (Ready Profiles)</Text>
-        <Text style={styles.quickSub}>
-          Tap any student or professor profile to enter directly (default password: learnmind123)
-        </Text>
-        <View style={styles.quickGrid}>
-          {QUICK_PROFILES.map((p) => (
-            <Pressable
-              key={p.uid}
-              style={styles.quickBtn}
-              onPress={() => void handleQuickProfile(p.uid)}
+            <ScalePressable
+              style={[styles.primaryBtn, busy && { opacity: 0.7 }]}
+              disabled={busy}
+              onPress={() => {
+                if (mode === "login") void handleSignIn();
+                else if (mode === "register") void handleRegister();
+                else void handleForgotStep();
+              }}
             >
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{p.name[0]}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.quickName} numberOfLines={1}>
-                  {p.name}
+              {busy ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.primaryBtnText}>
+                  {mode === "login"
+                    ? "Sign In →"
+                    : mode === "register"
+                      ? "Create Account →"
+                      : resetRequested
+                        ? "Save New Password"
+                        : "Send Verification Code"}
                 </Text>
-                <Text style={styles.quickRole}>{p.role}</Text>
-              </View>
-              <Ionicons name="arrow-forward" size={16} color="#4F46E5" />
-            </Pressable>
-          ))}
-        </View>
-      </View>
-    </ScrollView>
+              )}
+            </ScalePressable>
+
+            {mode === "forgot" && (
+              <Pressable
+                style={styles.backToLogin}
+                onPress={() => {
+                  setMode("login");
+                  setResetRequested(false);
+                  setErrorMsg("");
+                }}
+              >
+                <Text style={styles.backToLoginText}>← Back to Sign In</Text>
+              </Pressable>
+            )}
+          </View>
+        </FadeSlideIn>
+
+        {/* Quick 1-Tap Sign In */}
+        <FadeSlideIn delay={160}>
+          <View style={styles.quickCard}>
+            <Text style={styles.quickTitle}>Quick Sign-In (Ready Profiles)</Text>
+            <Text style={styles.quickSub}>
+              Tap any student or professor profile to enter directly (password: learnmind123)
+            </Text>
+            <View style={styles.quickGrid}>
+              {QUICK_PROFILES.map((p) => {
+                const isProf = p.role === "Professor";
+                return (
+                  <ScalePressable
+                    key={p.uid}
+                    style={styles.quickBtn}
+                    onPress={() => void handleQuickProfile(p.uid)}
+                  >
+                    <View
+                      style={[
+                        styles.avatar,
+                        { backgroundColor: isProf ? AppPalette.navy : AppPalette.primary },
+                      ]}
+                    >
+                      <Text style={styles.avatarText}>{p.name[0]}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.quickName} numberOfLines={1}>
+                        {p.name}
+                      </Text>
+                      <Text style={styles.quickRole}>{p.role}</Text>
+                    </View>
+                    <View style={styles.quickArrowPill}>
+                      <Ionicons name="arrow-forward" size={14} color={AppPalette.primary} />
+                    </View>
+                  </ScalePressable>
+                );
+              })}
+            </View>
+          </View>
+        </FadeSlideIn>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F7FB" },
+  screen: { flex: 1, backgroundColor: AppPalette.bg },
   container: {
-    padding: 20,
-    paddingTop: 42,
-    paddingBottom: 44,
+    padding: 18,
+    paddingTop: 38,
+    paddingBottom: 46,
     maxWidth: 520,
     width: "100%",
     alignSelf: "center",
   },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
-    padding: 22,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    marginBottom: 18,
+  heroHeader: {
+    backgroundColor: AppPalette.navy,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
+    overflow: "hidden",
+    ...HeroShadow,
   },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 },
+  heroBadgeRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
   logoCircle: {
-    width: 48,
-    height: 48,
+    width: 44,
+    height: 44,
     borderRadius: 14,
-    backgroundColor: "#4F46E5",
+    backgroundColor: AppPalette.primary,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(147, 197, 253, 0.35)",
   },
-  brandTag: {
-    color: "#4F46E5",
+  heroPill: {
+    backgroundColor: "rgba(59, 91, 219, 0.32)",
+    borderColor: "rgba(147, 197, 253, 0.35)",
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  heroPillText: {
+    color: "#DBEAFE",
     fontSize: 10,
-    fontWeight: "bold",
-    letterSpacing: 1.4,
+    fontWeight: "800",
+    letterSpacing: 1.1,
   },
-  title: { color: "#0F172A", fontSize: 23, fontWeight: "bold", marginTop: 2 },
-  subtitle: { color: "#64748B", fontSize: 13, lineHeight: 19, marginBottom: 16 },
+  heroTitle: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  heroSubtitle: { color: "#CBD5E1", fontSize: 13, lineHeight: 19, marginTop: 4 },
+  card: {
+    backgroundColor: AppPalette.surface,
+    borderRadius: 22,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: AppPalette.border,
+    marginBottom: 16,
+    ...CardShadow,
+  },
   tabRow: {
     flexDirection: "row",
-    backgroundColor: "#F1F5F9",
-    borderRadius: 12,
+    backgroundColor: "#EEF2F9",
+    borderRadius: 13,
     padding: 4,
     marginBottom: 16,
   },
-  tabBtn: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: "center" },
-  tabBtnActive: { backgroundColor: "#FFFFFF" },
+  tabBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: "center" },
+  tabBtnActive: { backgroundColor: "#FFFFFF", ...CardShadow },
   tabText: { color: "#64748B", fontSize: 13, fontWeight: "600" },
-  tabTextActive: { color: "#0F172A", fontWeight: "bold" },
+  tabTextActive: { color: AppPalette.navy, fontWeight: "800" },
   errorBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -436,7 +478,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FEF2F2",
     borderWidth: 1,
     borderColor: "#FECACA",
-    borderRadius: 10,
+    borderRadius: 11,
     padding: 10,
     marginBottom: 12,
   },
@@ -448,7 +490,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ECFDF5",
     borderWidth: 1,
     borderColor: "#A7F3D0",
-    borderRadius: 10,
+    borderRadius: 11,
     padding: 10,
     marginBottom: 12,
   },
@@ -456,39 +498,39 @@ const styles = StyleSheet.create({
   fieldLabel: {
     color: "#334155",
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: "700",
     marginBottom: 6,
   },
   input: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: AppPalette.surfaceSoft,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: AppPalette.borderStrong,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    color: "#0F172A",
+    color: AppPalette.text,
     fontSize: 14,
     marginBottom: 12,
   },
   roleRow: { flexDirection: "row", gap: 8, marginBottom: 12 },
   roleChip: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: AppPalette.surfaceSoft,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
+    borderColor: AppPalette.borderStrong,
+    borderRadius: 11,
     paddingVertical: 9,
     alignItems: "center",
   },
-  roleChipActive: { backgroundColor: "#EEF2FF", borderColor: "#4F46E5" },
+  roleChipActive: { backgroundColor: AppPalette.surfaceTintIndigo, borderColor: AppPalette.primary },
   roleText: { color: "#475569", fontSize: 13, fontWeight: "600" },
-  roleTextActive: { color: "#4F46E5", fontWeight: "bold" },
+  roleTextActive: { color: AppPalette.primary, fontWeight: "800" },
   passwordWrap: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: AppPalette.surfaceSoft,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: AppPalette.borderStrong,
     borderRadius: 12,
     marginBottom: 8,
   },
@@ -496,50 +538,58 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    color: "#0F172A",
+    color: AppPalette.text,
     fontSize: 14,
   },
   eyeBtn: { paddingHorizontal: 12 },
   forgotLink: { alignSelf: "flex-end", marginBottom: 14 },
-  forgotLinkText: { color: "#4F46E5", fontSize: 12, fontWeight: "600" },
+  forgotLinkText: { color: AppPalette.primary, fontSize: 12, fontWeight: "700" },
   primaryBtn: {
-    backgroundColor: "#4F46E5",
+    backgroundColor: AppPalette.primary,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 13,
     alignItems: "center",
   },
   primaryBtnText: { color: "#FFFFFF", fontSize: 15, fontWeight: "bold" },
   backToLogin: { marginTop: 12, alignItems: "center" },
-  backToLoginText: { color: "#4F46E5", fontSize: 13, fontWeight: "600" },
+  backToLoginText: { color: AppPalette.primary, fontSize: 13, fontWeight: "700" },
   quickCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
+    backgroundColor: AppPalette.surface,
+    borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: AppPalette.border,
+    ...CardShadow,
   },
-  quickTitle: { color: "#0F172A", fontSize: 15, fontWeight: "bold" },
-  quickSub: { color: "#64748B", fontSize: 12, marginTop: 3, marginBottom: 12 },
-  quickGrid: { gap: 8 },
+  quickTitle: { color: AppPalette.text, fontSize: 15, fontWeight: "800" },
+  quickSub: { color: AppPalette.textMuted, fontSize: 12, marginTop: 3, marginBottom: 12 },
+  quickGrid: { gap: 9 },
   quickBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: AppPalette.surfaceSoft,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
+    borderColor: AppPalette.border,
+    borderRadius: 14,
     padding: 11,
   },
   avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "#EEF2FF",
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },
-  avatarText: { color: "#4F46E5", fontWeight: "bold", fontSize: 14 },
-  quickName: { color: "#0F172A", fontSize: 13, fontWeight: "700" },
-  quickRole: { color: "#64748B", fontSize: 11 },
+  avatarText: { color: "#FFFFFF", fontWeight: "bold", fontSize: 14 },
+  quickName: { color: AppPalette.text, fontSize: 13, fontWeight: "700" },
+  quickRole: { color: AppPalette.textMuted, fontSize: 11 },
+  quickArrowPill: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: AppPalette.surfaceTintIndigo,
+    justifyContent: "center",
+    alignItems: "center",
+  },
 });
