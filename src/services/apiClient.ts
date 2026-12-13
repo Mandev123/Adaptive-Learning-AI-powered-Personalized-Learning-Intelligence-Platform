@@ -111,7 +111,7 @@ class ApiClient {
     }
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutMs = options.timeoutMs ?? 15000;
+    const timeoutMs = options.timeoutMs ?? 45000;
     const timer = controller
       ? setTimeout(() => controller.abort(), timeoutMs)
       : null;
@@ -124,6 +124,16 @@ class ApiClient {
         body: bodyInit,
         signal: controller?.signal,
       });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : "";
+      if ((err instanceof Error && err.name === "AbortError") || msg.includes("abort")) {
+        throw new ApiClientError(
+          408,
+          "REQUEST_TIMEOUT",
+          "Server took too long to respond (Render may be waking up). Please try again."
+        );
+      }
+      throw err;
     } finally {
       if (timer) clearTimeout(timer);
     }

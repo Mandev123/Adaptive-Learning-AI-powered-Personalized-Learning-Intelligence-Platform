@@ -146,22 +146,22 @@ export default function TeacherDashboardScreen() {
       const [classRes, genRes, trapRes, topicsRes, studentsRes, batchesRes] =
         await Promise.allSettled([
           apiClient.request<TeacherClassAnalytics>(`/api/v1/teacher/classes/${courseId}/analytics`, {
-            timeoutMs: 20000,
+            timeoutMs: 45000,
           }),
           apiClient.request<{ generations: AIGeneration[] }>(
             `/api/v1/ai/generations?courseId=${courseId}`,
-            { timeoutMs: 20000 }
+            { timeoutMs: 45000 }
           ),
           apiClient.request<{ traps: ClassTrapItem[] }>(
             `/api/v1/novel/class-traps?courseId=${courseId}`,
-            { timeoutMs: 20000 }
+            { timeoutMs: 45000 }
           ),
           getCourseTopics(courseId),
           apiClient.request<{ students: StudentOption[] }>("/api/v1/teacher/students", {
-            timeoutMs: 20000,
+            timeoutMs: 45000,
           }),
           apiClient.request<{ batches: BatchItem[] }>("/api/v1/batches", {
-            timeoutMs: 20000,
+            timeoutMs: 45000,
           }),
         ]);
 
@@ -225,7 +225,7 @@ export default function TeacherDashboardScreen() {
       }
       const created = await apiClient.request<BatchItem>("/api/v1/batches", {
         method: "POST",
-        timeoutMs: 25000,
+        timeoutMs: 45000,
         body: {
           name: batchName.trim(),
           courseId,
@@ -374,7 +374,7 @@ export default function TeacherDashboardScreen() {
         questionsCreated?: number;
       }>("/api/v1/teacher/lessons", {
         method: "POST",
-        timeoutMs: 35000,
+        timeoutMs: 50000,
         body: {
           courseId,
           topicId: isCreatingNewTopic ? "__new__" : selectedTopicId || "__new__",

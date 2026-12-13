@@ -28,11 +28,11 @@ class FirestoreRepository(DatabaseRepository):
         return self._db
 
     def _get_doc(self, col: str, doc_id: str) -> dict[str, Any] | None:
-        snap = self.db.collection(col).document(doc_id).get()
+        snap = self.db.collection(col).document(doc_id).get(timeout=6.0)
         return snap.to_dict() if snap.exists else None
 
     def _set_doc(self, col: str, doc_id: str, data: dict[str, Any]) -> dict[str, Any]:
-        self.db.collection(col).document(doc_id).set(data, merge=True)
+        self.db.collection(col).document(doc_id).set(data, merge=True, timeout=6.0)
         return data
 
     # Users
