@@ -340,3 +340,11 @@ class TeacherLessonCreateRequest(BaseModel):
     mimeType: Optional[str] = None
     fileBase64: Optional[str] = None
 
+
+class BatchFileUploadRequest(BaseModel):
+    filename: str = Field(min_length=1, max_length=255)
+    mimeType: str = "application/octet-stream"
+    fileBase64: str = Field(min_length=1)
+    title: Optional[str] = Field(default=None, max_length=160)
+    topicId: Optional[str] = None
+

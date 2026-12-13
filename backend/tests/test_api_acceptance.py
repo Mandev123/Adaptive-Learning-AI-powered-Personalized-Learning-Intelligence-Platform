@@ -770,7 +770,7 @@ def test_professor_batches_lesson_publish_and_otp_reset(client: TestClient):
     samir_direct = client.get(f"/api/v1/lessons/{published['lessonId']}", headers=samir_hdr)
     assert samir_direct.status_code == 403
 
-    # Samir joins via invite link URL -> now sees the batch lesson!
+    # Samir joins via invite link URL -> now sees the batch lesson and batch documents!
     join_res = client.post(
         "/api/v1/batches/join",
         headers=samir_hdr,
@@ -780,6 +780,27 @@ def test_professor_batches_lesson_publish_and_otp_reset(client: TestClient):
     assert join_res.json()["joined"] is True
     samir_direct_after = client.get(f"/api/v1/lessons/{published['lessonId']}", headers=samir_hdr)
     assert samir_direct_after.status_code == 200
+
+    # Professor uploads a study file directly to the group -> reflects on student batches & documents!
+    up_group = client.post(
+        f"/api/v1/batches/{batch['batchId']}/files",
+        headers=teacher_hdr,
+        json={
+            "filename": "BGP_Notes.txt",
+            "mimeType": "text/plain",
+            "fileBase64": _b64.b64encode(b"BGP uses AS path vector routing.").decode("ascii"),
+            "title": "BGP Routing Handout",
+        },
+    )
+    assert up_group.status_code == 200
+    assert up_group.json()["uploaded"] is True
+    mandev_batches = client.get("/api/v1/batches", headers=mandev_hdr).json()["batches"]
+    assert any(
+        any(m.get("attachmentFilename") == "BGP_Notes.txt" for m in b.get("materials", []))
+        for b in mandev_batches
+    )
+    samir_docs = client.get("/api/v1/documents", headers=samir_hdr).json()["documents"]
+    assert any(d["filename"] == "BGP_Notes.txt" for d in samir_docs)
 
     # OTP email fallback checks 6-digit code
     otp_req = client.post("/api/v1/auth/forgot-password", json={"email": "mandev@learnmind.edu"})

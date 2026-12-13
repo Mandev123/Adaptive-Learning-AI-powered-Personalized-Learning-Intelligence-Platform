@@ -18,12 +18,22 @@ import { useThemeMode } from "../context/ThemeContext";
 import { apiClient } from "../services/apiClient";
 import type { UserProfile } from "../types/domain";
 
+interface BatchMaterial {
+  lessonId: string;
+  title: string;
+  courseId: string;
+  topicId: string;
+  difficulty: string;
+  attachmentFilename?: string | null;
+}
+
 interface BatchSummary {
   batchId: string;
   courseId: string;
   name: string;
   inviteCode: string;
   memberCount: number;
+  materials?: BatchMaterial[];
 }
 
 export default function ProfileScreen() {
@@ -53,17 +63,15 @@ export default function ProfileScreen() {
   const [batchStatus, setBatchStatus] = useState("");
   const [joiningBatch, setJoiningBatch] = useState(false);
 
-  const isFaculty = user.role === "teacher" || user.role === "admin";
-
   const loadBatches = useCallback(async () => {
-    if (!backendOnline || isFaculty) return;
+    if (!backendOnline) return;
     try {
       const res = await apiClient.request<{ batches: BatchSummary[] }>("/api/v1/batches");
       setBatches(res.batches ?? []);
     } catch {
       // keep silent
     }
-  }, [backendOnline, isFaculty]);
+  }, [backendOnline]);
 
   useFocusEffect(
     useCallback(() => {
@@ -267,159 +275,225 @@ export default function ProfileScreen() {
           </View>
         </FadeSlideIn>
 
-        {/* Student Only: Join Group via Invite Code or Link */}
-        {!isFaculty && (
-          <FadeSlideIn delay={110}>
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: palette.surface, borderColor: palette.border },
-              ]}
-            >
-              <Text style={[styles.label, { color: palette.primary }]}>
-                STUDENT GROUPS &amp; INVITE LINK
-              </Text>
-              <Text style={[styles.switchDesc, { color: palette.textMuted, marginBottom: 10 }]}>
-                Enter the code or link shared by your professor.
-              </Text>
-              <View style={styles.joinRow}>
-                <TextInput
-                  style={[
-                    styles.joinInput,
-                    {
-                      backgroundColor: palette.surfaceSoft,
-                      borderColor: palette.borderStrong,
-                      color: palette.text,
-                    },
-                  ]}
-                  value={inviteInput}
-                  onChangeText={setInviteInput}
-                  placeholder="Invite code or link"
-                  placeholderTextColor={palette.textMuted}
-                  autoCapitalize="none"
-                />
-                <ScalePressable
-                  style={[styles.joinBtn, { backgroundColor: palette.primary }]}
-                  onPress={() => void joinBatch()}
-                >
-                  <Text style={styles.joinBtnText}>{joiningBatch ? "..." : "Join"}</Text>
-                </ScalePressable>
-              </View>
-              {batchStatus !== "" && (
-                <Text style={[styles.status, { color: palette.emeraldDark }]}>{batchStatus}</Text>
-              )}
+        {/* Class Batches & Invite Link Join + Shared Group Files */}
+        <FadeSlideIn delay={110}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
+            <Text style={[styles.label, { color: palette.primary }]}>
+              CLASS BATCHES &amp; INVITE LINK
+            </Text>
+            <Text style={[styles.switchDesc, { color: palette.textMuted, marginBottom: 10 }]}>
+              Paste a batch invite code or link shared by your professor to join their class group.
+            </Text>
+            <View style={styles.joinRow}>
+              <TextInput
+                style={[
+                  styles.joinInput,
+                  {
+                    backgroundColor: palette.surfaceSoft,
+                    borderColor: palette.borderStrong,
+                    color: palette.text,
+                  },
+                ]}
+                value={inviteInput}
+                onChangeText={setInviteInput}
+                placeholder="Enter invite code or adaptivelearning://join?code=..."
+                placeholderTextColor={palette.textMuted}
+                autoCapitalize="none"
+              />
+              <ScalePressable
+                style={[styles.joinBtn, { backgroundColor: palette.primary }]}
+                onPress={() => void joinBatch()}
+              >
+                <Text style={styles.joinBtnText}>{joiningBatch ? "..." : "Join"}</Text>
+              </ScalePressable>
+            </View>
+            {batchStatus !== "" && (
+              <Text style={[styles.status, { color: palette.emeraldDark }]}>{batchStatus}</Text>
+            )}
 
-              {batches.length > 0 && (
-                <View style={{ marginTop: 10, gap: 6 }}>
-                  {batches.map((b) => (
-                    <View
-                      key={b.batchId}
-                      style={[
-                        styles.batchChip,
-                        { backgroundColor: palette.surfaceSoft, borderColor: palette.border },
-                      ]}
-                    >
+            {batches.length > 0 && (
+              <View style={{ marginTop: 10, gap: 8 }}>
+                {batches.map((b) => (
+                  <View
+                    key={b.batchId}
+                    style={[
+                      styles.batchChip,
+                      {
+                        backgroundColor: palette.surfaceSoft,
+                        borderColor: palette.border,
+                        flexDirection: "column",
+                        alignItems: "stretch",
+                      },
+                    ]}
+                  >
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                       <Ionicons name="people" size={16} color={palette.primary} />
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.switchTitle, { color: palette.text }]}>{b.name}</Text>
                         <Text style={[styles.switchDesc, { color: palette.textMuted }]}>
-                          Code: {b.inviteCode} · {b.memberCount} students
+                          Code: {b.inviteCode} · {b.memberCount} student(s)
                         </Text>
                       </View>
                     </View>
-                  ))}
-                </View>
-              )}
-            </View>
-          </FadeSlideIn>
-        )}
-
-        {/* Study Preferences (Students) */}
-        {!isFaculty && (
-          <FadeSlideIn delay={160}>
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: palette.surface, borderColor: palette.border },
-              ]}
-            >
-              <Text style={[styles.label, { color: palette.primary }]}>STUDY PREFERENCES</Text>
-              <Text style={[styles.goalLabel, { color: palette.textSecondary }]}>Daily Goal</Text>
-              <View style={styles.goalRow}>
-                {[30, 45, 60].map((mins) => {
-                  const active = dailyGoal === mins;
-                  return (
-                    <Pressable
-                      key={mins}
-                      style={[
-                        styles.goalChip,
-                        {
-                          backgroundColor: active ? palette.primary : palette.surfaceSoft,
-                          borderColor: active ? palette.primary : palette.borderStrong,
-                        },
-                      ]}
-                      onPress={() => void savePreferences(collectConfidence, researchConsent, mins)}
-                    >
-                      <Text
-                        style={[
-                          styles.goalChipText,
-                          { color: active ? "#FFFFFF" : palette.textSecondary },
-                        ]}
+                    {(b.materials?.length ?? 0) > 0 && (
+                      <View
+                        style={{
+                          marginTop: 8,
+                          paddingTop: 8,
+                          borderTopWidth: 1,
+                          borderTopColor: palette.border,
+                          gap: 6,
+                        }}
                       >
-                        {mins} min/day
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                        <Text
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: "800",
+                            letterSpacing: 0.8,
+                            color: palette.primary,
+                          }}
+                        >
+                          GROUP UPLOADED FILES &amp; LESSONS ({b.materials?.length})
+                        </Text>
+                        {b.materials?.map((mat) => (
+                          <Pressable
+                            key={mat.lessonId}
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              gap: 8,
+                              paddingVertical: 6,
+                              paddingHorizontal: 8,
+                              borderRadius: 8,
+                              backgroundColor: palette.surface,
+                              borderWidth: 1,
+                              borderColor: palette.border,
+                            }}
+                            onPress={() =>
+                              router.push({
+                                pathname: "/lesson",
+                                params: { lessonId: mat.lessonId },
+                              })
+                            }
+                          >
+                            <Ionicons
+                              name={
+                                mat.attachmentFilename
+                                  ? "document-attach-outline"
+                                  : "book-outline"
+                              }
+                              size={15}
+                              color={palette.primary}
+                            />
+                            <View style={{ flex: 1 }}>
+                              <Text
+                                style={[styles.switchDesc, { color: palette.text, fontWeight: "700" }]}
+                                numberOfLines={1}
+                              >
+                                {mat.title}
+                              </Text>
+                              {mat.attachmentFilename ? (
+                                <Text style={[styles.themeSub, { color: palette.textMuted }]} numberOfLines={1}>
+                                  File: {mat.attachmentFilename}
+                                </Text>
+                              ) : null}
+                            </View>
+                            <Ionicons name="chevron-forward" size={14} color={palette.textMuted} />
+                          </Pressable>
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                ))}
               </View>
+            )}
+          </View>
+        </FadeSlideIn>
 
-              <View style={styles.switchRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.switchTitle, { color: palette.text }]}>
-                    Confidence Check-in
-                  </Text>
-                  <Text style={[styles.switchDesc, { color: palette.textMuted }]}>
-                    Ask how sure you feel after quiz answers
-                  </Text>
-                </View>
-                <Switch
-                  value={collectConfidence}
-                  onValueChange={(v) => void savePreferences(v, researchConsent)}
-                />
+        {/* Study Preferences */}
+        <FadeSlideIn delay={160}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
+            <Text style={[styles.label, { color: palette.primary }]}>STUDY PREFERENCES</Text>
+            <Text style={[styles.goalLabel, { color: palette.textSecondary }]}>Daily Study Goal</Text>
+            <View style={styles.goalRow}>
+              {[30, 45, 60].map((mins) => {
+                const active = dailyGoal === mins;
+                return (
+                  <Pressable
+                    key={mins}
+                    style={[
+                      styles.goalChip,
+                      {
+                        backgroundColor: active ? palette.primary : palette.surfaceSoft,
+                        borderColor: active ? palette.primary : palette.borderStrong,
+                      },
+                    ]}
+                    onPress={() => void savePreferences(collectConfidence, researchConsent, mins)}
+                  >
+                    <Text
+                      style={[
+                        styles.goalChipText,
+                        { color: active ? "#FFFFFF" : palette.textSecondary },
+                      ]}
+                    >
+                      {mins} min/day
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.switchTitle, { color: palette.text }]}>
+                  Confidence Check-in
+                </Text>
+                <Text style={[styles.switchDesc, { color: palette.textMuted }]}>
+                  Ask how sure you feel after answering quiz questions
+                </Text>
               </View>
+              <Switch
+                value={collectConfidence}
+                onValueChange={(v) => void savePreferences(v, researchConsent)}
+              />
             </View>
-          </FadeSlideIn>
-        )}
 
-        {isFaculty && (
-          <FadeSlideIn delay={140}>
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: palette.surface, borderColor: palette.border },
-              ]}
-            >
-              <Text style={[styles.label, { color: palette.primary }]}>FACULTY TOOLS</Text>
-              <ScalePressable
-                style={[styles.joinBtn, { backgroundColor: palette.primary, paddingVertical: 13 }]}
-                onPress={() => router.push("/teacher")}
-              >
-                <Text style={styles.joinBtnText}>Open Professor Dashboard →</Text>
-              </ScalePressable>
+            <View style={[styles.switchRow, { marginTop: 14 }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.switchTitle, { color: palette.text }]}>
+                  Share Anonymized Study Progress
+                </Text>
+                <Text style={[styles.switchDesc, { color: palette.textMuted }]}>
+                  Help improve adaptive lesson recommendations
+                </Text>
+              </View>
+              <Switch
+                value={researchConsent}
+                onValueChange={(v) => void savePreferences(collectConfidence, v)}
+              />
             </View>
-          </FadeSlideIn>
-        )}
+          </View>
+        </FadeSlideIn>
 
-        {/* My Study Data (Students only) */}
-        {!isFaculty && (
-          <FadeSlideIn delay={200}>
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: palette.surface, borderColor: palette.border },
-              ]}
-            >
-              <Text style={[styles.label, { color: palette.primary }]}>STUDY SUMMARY</Text>
+        {/* My Study Data */}
+        <FadeSlideIn delay={200}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: palette.surface, borderColor: palette.border },
+            ]}
+          >
+            <Text style={[styles.label, { color: palette.primary }]}>MY STUDY DATA</Text>
             <ScalePressable
               style={[
                 styles.secondaryBtn,
@@ -478,7 +552,6 @@ export default function ProfileScreen() {
             )}
           </View>
         </FadeSlideIn>
-        )}
       </ScrollView>
     </View>
   );

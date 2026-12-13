@@ -21,12 +21,34 @@ import { useAuth } from "../context/AuthContext";
 import { useThemeMode } from "../context/ThemeContext";
 import { apiClient, ApiClientError } from "../services/apiClient";
 import { readPickedAssetAsBase64 } from "../services/filePick";
-import type { Topic } from "../types/domain";
+import type {
+  AIGeneration,
+  ClassTrapItem,
+  TeacherClassAnalytics,
+  Topic,
+} from "../types/domain";
+
+const COURSE_LABELS: Record<string, string> = {
+  course_networks: "Computer Networks",
+  course_cs_ai: "CS, AI & Deep Learning",
+  course_databases: "Database Systems & SQL",
+  course_calculus_la: "Math for AI",
+  course_rn_basics: "Mobile Engineering",
+};
 
 interface StudentOption {
   uid: string;
   displayName: string;
   email: string;
+}
+
+interface BatchMaterial {
+  lessonId: string;
+  title: string;
+  courseId: string;
+  topicId: string;
+  difficulty: string;
+  attachmentFilename?: string | null;
 }
 
 interface BatchItem {
@@ -38,6 +60,7 @@ interface BatchItem {
   webInviteLink: string;
   memberCount: number;
   members: StudentOption[];
+  materials?: BatchMaterial[];
 }
 
 const DEFAULT_STUDENT_OPTIONS: StudentOption[] = [
@@ -53,6 +76,9 @@ export default function TeacherDashboardScreen() {
   const [courseId, setCourseId] = useState(
     user.assignedCourseIds?.[0] ?? "course_networks"
   );
+  const [analytics, setAnalytics] = useState<TeacherClassAnalytics | null>(null);
+  const [drafts, setDrafts] = useState<AIGeneration[]>([]);
+  const [classTraps, setClassTraps] = useState<ClassTrapItem[]>([]);
   const [courseTopics, setCourseTopics] = useState<Topic[]>([]);
   const [students, setStudents] = useState<StudentOption[]>(DEFAULT_STUDENT_OPTIONS);
   const [batches, setBatches] = useState<BatchItem[]>([]);
@@ -60,16 +86,17 @@ export default function TeacherDashboardScreen() {
   const [statusMsg, setStatusMsg] = useState("");
   const [statusIsError, setStatusIsError] = useState(false);
 
-  // Student Group / Batch state
+  // Student Batch creation & direct group file upload state
   const [batchName, setBatchName] = useState("");
   const [selectedBatchUids, setSelectedBatchUids] = useState<string[]>([
     "student_demo_1",
     "student_demo_2",
   ]);
   const [creatingBatch, setCreatingBatch] = useState(false);
+  const [uploadingToBatchId, setUploadingToBatchId] = useState<string | null>(null);
   const [addEmailByBatch, setAddEmailByBatch] = useState<Record<string, string>>({});
 
-  // Lesson Publish state
+  // Professor Lesson Upload / Publish state
   const [lessonTitle, setLessonTitle] = useState("");
   const [selectedTopicId, setSelectedTopicId] = useState<string>("__new__");
   const [newTopicTitle, setNewTopicTitle] = useState("");
@@ -89,11 +116,16 @@ export default function TeacherDashboardScreen() {
   const [publishingLesson, setPublishingLesson] = useState(false);
 
   useEffect(() => {
-    const primaryCourse = user.assignedCourseIds?.[0];
-    if (primaryCourse) {
-      setCourseId(primaryCourse);
+    const allowed = user.assignedCourseIds ?? [];
+    if (allowed.length > 0 && !allowed.includes(courseId)) {
+      setCourseId(allowed[0]);
     }
-  }, [user.uid, user.assignedCourseIds]);
+  }, [courseId, user.assignedCourseIds, user.uid]);
+
+  function showStatus(msg: string, isError: boolean) {
+    setStatusIsError(isError);
+    setStatusMsg(msg);
+  }
 
   const loadTeacherData = useCallback(async () => {
     if (user.role !== "teacher" && user.role !== "admin") {
@@ -111,16 +143,37 @@ export default function TeacherDashboardScreen() {
       if (!apiClient.getToken()) {
         await refreshSession();
       }
-      const [topicsRes, studentsRes, batchesRes] = await Promise.allSettled([
-        getCourseTopics(courseId),
-        apiClient.request<{ students: StudentOption[] }>("/api/v1/teacher/students", {
-          timeoutMs: 20000,
-        }),
-        apiClient.request<{ batches: BatchItem[] }>("/api/v1/batches", {
-          timeoutMs: 20000,
-        }),
-      ]);
+      const [classRes, genRes, trapRes, topicsRes, studentsRes, batchesRes] =
+        await Promise.allSettled([
+          apiClient.request<TeacherClassAnalytics>(`/api/v1/teacher/classes/${courseId}/analytics`, {
+            timeoutMs: 20000,
+          }),
+          apiClient.request<{ generations: AIGeneration[] }>(
+            `/api/v1/ai/generations?courseId=${courseId}`,
+            { timeoutMs: 20000 }
+          ),
+          apiClient.request<{ traps: ClassTrapItem[] }>(
+            `/api/v1/novel/class-traps?courseId=${courseId}`,
+            { timeoutMs: 20000 }
+          ),
+          getCourseTopics(courseId),
+          apiClient.request<{ students: StudentOption[] }>("/api/v1/teacher/students", {
+            timeoutMs: 20000,
+          }),
+          apiClient.request<{ batches: BatchItem[] }>("/api/v1/batches", {
+            timeoutMs: 20000,
+          }),
+        ]);
 
+      if (classRes.status === "fulfilled") {
+        setAnalytics(classRes.value);
+      }
+      if (genRes.status === "fulfilled") {
+        setDrafts(genRes.value.generations ?? []);
+      }
+      if (trapRes.status === "fulfilled") {
+        setClassTraps(trapRes.value.traps ?? []);
+      }
       if (topicsRes.status === "fulfilled") {
         const fetchedTopics = topicsRes.value.topics ?? [];
         setCourseTopics(fetchedTopics);
@@ -130,13 +183,11 @@ export default function TeacherDashboardScreen() {
             : fetchedTopics[0]?.topicId ?? "__new__"
         );
       }
-
       if (studentsRes.status === "fulfilled" && (studentsRes.value.students?.length ?? 0) > 0) {
         setStudents(studentsRes.value.students);
       } else {
         setStudents(DEFAULT_STUDENT_OPTIONS);
       }
-
       if (batchesRes.status === "fulfilled") {
         const fetchedBatches = batchesRes.value.batches ?? [];
         setBatches(fetchedBatches);
@@ -161,14 +212,9 @@ export default function TeacherDashboardScreen() {
     setList(list.includes(uid) ? list.filter((x) => x !== uid) : [...list, uid]);
   }
 
-  function showStatus(msg: string, isError: boolean) {
-    setStatusIsError(isError);
-    setStatusMsg(msg);
-  }
-
   async function handleCreateBatch() {
     if (!batchName.trim() || creatingBatch) {
-      showStatus("Please enter a group name first.", true);
+      showStatus("Enter a batch name first (e.g., MCA 2026 Batch A).", true);
       return;
     }
     setCreatingBatch(true);
@@ -190,17 +236,18 @@ export default function TeacherDashboardScreen() {
       setBatches((prev) => [created, ...prev.filter((b) => b.batchId !== created.batchId)]);
       setTargetBatchId(created.batchId);
       showStatus(
-        `Created group "${created.name}" (${created.memberCount} students). Invite Code: ${created.inviteCode}`,
+        `Created batch "${created.name}" (${created.memberCount} students). Invite code: ${created.inviteCode}`,
         false
       );
+      await loadTeacherData();
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 404) {
         showStatus(
-          "Group service is waiting for backend update. Push your latest backend code to GitHub or start the local server.",
+          "Backend needs latest code deployed (git push origin main) so /api/v1/batches is live.",
           true
         );
       } else {
-        showStatus(err instanceof Error ? err.message : "Could not create student group.", true);
+        showStatus(err instanceof Error ? err.message : "Could not create batch.", true);
       }
     } finally {
       setCreatingBatch(false);
@@ -211,11 +258,14 @@ export default function TeacherDashboardScreen() {
     const email = (addEmailByBatch[batchId] ?? "").trim();
     if (!email) return;
     try {
-      const updated = await apiClient.request<BatchItem>(`/api/v1/batches/${batchId}/members`, {
-        method: "POST",
-        timeoutMs: 20000,
-        body: { addEmails: [email] },
-      });
+      const updated = await apiClient.request<BatchItem>(
+        `/api/v1/batches/${batchId}/members`,
+        {
+          method: "POST",
+          timeoutMs: 20000,
+          body: { addEmails: [email] },
+        }
+      );
       setAddEmailByBatch((prev) => ({ ...prev, [batchId]: "" }));
       setBatches((prev) => prev.map((b) => (b.batchId === batchId ? updated : b)));
       showStatus(`Added student to "${updated.name}".`, false);
@@ -224,17 +274,58 @@ export default function TeacherDashboardScreen() {
     }
   }
 
+  async function handleUploadFileToBatch(batch: BatchItem) {
+    if (uploadingToBatchId) return;
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({
+        type: "*/*",
+        copyToCacheDirectory: true,
+        base64: false,
+      });
+      if (picked.canceled || !picked.assets || picked.assets.length === 0) return;
+
+      setUploadingToBatchId(batch.batchId);
+      const asset = picked.assets[0];
+      const fileBase64 = await readPickedAssetAsBase64(asset, picked.output?.[0] ?? null);
+      const res = await apiClient.request<{ uploaded: boolean; batch: BatchItem }>(
+        `/api/v1/batches/${batch.batchId}/files`,
+        {
+          method: "POST",
+          timeoutMs: 35000,
+          body: {
+            filename: asset.name || "group_notes.txt",
+            mimeType: asset.mimeType || "application/octet-stream",
+            fileBase64,
+            title: asset.name || "Group Study Notes",
+          },
+        }
+      );
+      setBatches((prev) => prev.map((b) => (b.batchId === batch.batchId ? res.batch : b)));
+      showStatus(
+        `Uploaded "${asset.name}" to group "${batch.name}" — now visible on students' profile & lessons!`,
+        false
+      );
+    } catch (err) {
+      showStatus(
+        err instanceof Error ? err.message : "Could not upload file to batch.",
+        true
+      );
+    } finally {
+      setUploadingToBatchId(null);
+    }
+  }
+
   async function shareInvite(batch: BatchItem) {
     const text = `Join "${batch.name}" on LEARNMIND AI!\nInvite Code: ${batch.inviteCode}\nLink: ${batch.inviteLink}`;
     try {
       if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.clipboard) {
         await navigator.clipboard.writeText(text);
-        showStatus(`Copied invite link for "${batch.name}" (${batch.inviteCode}).`, false);
+        showStatus(`Copied invite link for "${batch.name}" (${batch.inviteCode})!`, false);
         return;
       }
       await Share.share({ message: text, title: `Join ${batch.name}` });
     } catch {
-      showStatus(`Invite Code: ${batch.inviteCode}`, false);
+      showStatus(`Share Code: ${batch.inviteCode} (${batch.inviteLink})`, false);
     }
   }
 
@@ -253,7 +344,7 @@ export default function TeacherDashboardScreen() {
         mimeType: asset.mimeType || "text/plain",
         fileBase64,
       });
-      showStatus(`Attached "${asset.name}".`, false);
+      showStatus(`Attached "${asset.name}" to lesson.`, false);
     } catch (err) {
       showStatus(err instanceof Error ? err.message : "Could not attach file.", true);
     }
@@ -261,15 +352,15 @@ export default function TeacherDashboardScreen() {
 
   async function handlePublishLesson() {
     if (!lessonTitle.trim() || publishingLesson) {
-      showStatus("Enter a lesson title first.", true);
+      showStatus("Enter a lesson title before publishing.", true);
       return;
     }
     if (selectedTopicId === "__new__" && !newTopicTitle.trim()) {
-      showStatus("Enter a topic name.", true);
+      showStatus("Enter a name for the new topic.", true);
       return;
     }
     if (!lessonContent.trim() && !attachedFile) {
-      showStatus("Write lesson notes or attach a file.", true);
+      showStatus("Write lesson content or attach a PDF/PPTX/TXT/MD file.", true);
       return;
     }
 
@@ -301,12 +392,30 @@ export default function TeacherDashboardScreen() {
       setNewTopicTitle("");
       setLessonContent("");
       setAttachedFile(null);
-      showStatus(`Published "${res.lesson.title}" to your students.`, false);
+      showStatus(`Published lesson "${res.lesson.title}" cleanly!`, false);
       await loadTeacherData();
     } catch (err) {
       showStatus(err instanceof Error ? err.message : "Failed to publish lesson.", true);
     } finally {
       setPublishingLesson(false);
+    }
+  }
+
+  async function reviewDraft(genId: string, decision: "approved" | "rejected") {
+    try {
+      await apiClient.request(`/api/v1/ai/generations/${genId}/review`, {
+        method: "POST",
+        body: { decision, notes: `Reviewed by ${user.displayName}` },
+      });
+      showStatus(
+        decision === "approved"
+          ? "Quiz published to student practice bank."
+          : "Quiz draft declined.",
+        false
+      );
+      await loadTeacherData();
+    } catch (err) {
+      showStatus(err instanceof Error ? err.message : "Review failed.", true);
     }
   }
 
@@ -322,12 +431,12 @@ export default function TeacherDashboardScreen() {
         <FadeSlideIn delay={0}>
           <View style={[styles.heroBanner, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
-            <Text style={styles.heroEyebrow}>FACULTY WORKSPACE</Text>
+            <Text style={styles.heroEyebrow}>FACULTY WORKSPACE · BATCHES &amp; LESSONS</Text>
             <Text style={styles.heading}>Professor Dashboard</Text>
             <Text style={styles.subtitle}>
               {user.role === "teacher" || user.role === "admin"
-                ? `${user.displayName} · Manage student groups and publish lessons`
-                : "Create student groups, share invite links, and publish lessons"}
+                ? `Signed in as ${user.displayName} · Publish lessons, manage batches & approve quizzes`
+                : "Class analytics, batch groups, and lesson publishing for professors"}
             </Text>
           </View>
         </FadeSlideIn>
@@ -340,7 +449,8 @@ export default function TeacherDashboardScreen() {
             ]}
           >
             <Text style={[styles.warning, { color: palette.amber }]}>
-              Switch to a Professor profile to create student groups and upload lessons:
+              Professor access is required to publish lessons, manage batches, and approve quizzes.
+              Switch to a professor profile below:
             </Text>
             <View style={styles.actionRow}>
               <ScalePressable
@@ -359,6 +469,34 @@ export default function TeacherDashboardScreen() {
           </View>
         ) : (
           <>
+            <View style={styles.chipRow}>
+              {(user.assignedCourseIds.length > 0
+                ? user.assignedCourseIds
+                : ["course_networks", "course_cs_ai", "course_databases"]
+              ).map((cid) => (
+                <Pressable
+                  key={cid}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: courseId === cid ? palette.primary : palette.surface,
+                      borderColor: courseId === cid ? palette.primary : palette.borderStrong,
+                    },
+                  ]}
+                  onPress={() => setCourseId(cid)}
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      { color: courseId === cid ? "#FFFFFF" : palette.textSecondary },
+                    ]}
+                  >
+                    {COURSE_LABELS[cid] ?? cid}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
             {statusMsg !== "" && (
               <View
                 style={[
@@ -390,7 +528,7 @@ export default function TeacherDashboardScreen() {
               <ActivityIndicator color={palette.primary} style={{ marginTop: 20 }} />
             ) : (
               <>
-                {/* 1. Student Groups / Batches */}
+                {/* 1. Student Batches, Invite Links & Shared Files */}
                 <FadeSlideIn delay={50}>
                   <View
                     style={[
@@ -399,7 +537,7 @@ export default function TeacherDashboardScreen() {
                     ]}
                   >
                     <Text style={[styles.label, { color: palette.primary }]}>
-                      STUDENT GROUPS &amp; INVITE LINKS
+                      STUDENT GROUPS / BATCHES &amp; INVITE LINKS
                     </Text>
 
                     <TextInput
@@ -413,12 +551,12 @@ export default function TeacherDashboardScreen() {
                       ]}
                       value={batchName}
                       onChangeText={setBatchName}
-                      placeholder="Group Name (e.g., MCA 2026 - Batch A)"
+                      placeholder="New Batch Name (e.g., MCA 2026 - Batch A)"
                       placeholderTextColor={palette.textMuted}
                     />
 
                     <Text style={[styles.smallLabel, { color: palette.textMuted }]}>
-                      Select Students:
+                      Select Students to Add:
                     </Text>
                     <View style={styles.chipRow}>
                       {students.map((st) => {
@@ -457,7 +595,7 @@ export default function TeacherDashboardScreen() {
                     >
                       <Ionicons name="people" size={16} color="#FFFFFF" />
                       <Text style={styles.actionText}>
-                        {creatingBatch ? "Creating Group..." : "Create Student Group"}
+                        {creatingBatch ? "Creating Batch..." : "Create Batch & Generate Invite Link"}
                       </Text>
                     </ScalePressable>
 
@@ -472,13 +610,13 @@ export default function TeacherDashboardScreen() {
                         <View style={styles.batchHeader}>
                           <View style={{ flex: 1 }}>
                             <Text style={[styles.topicTitle, { color: palette.text }]}>
-                              {b.name} ({b.memberCount})
+                              {b.name} ({b.memberCount} students)
                             </Text>
                             <Text style={[styles.topicMeta, { color: palette.textMuted }]}>
-                              Code: {b.inviteCode}
+                              Invite Code: {b.inviteCode} · Link: {b.inviteLink}
                             </Text>
                             <Text style={[styles.topicMeta, { color: palette.textSecondary }]}>
-                              {b.members.map((m) => m.displayName).join(", ") || "No students yet"}
+                              Members: {b.members.map((m) => m.displayName).join(", ") || "None yet"}
                             </Text>
                           </View>
                           <ScalePressable
@@ -504,7 +642,7 @@ export default function TeacherDashboardScreen() {
                             onChangeText={(txt) =>
                               setAddEmailByBatch((prev) => ({ ...prev, [b.batchId]: txt }))
                             }
-                            placeholder="Add student by email..."
+                            placeholder="Add student by email (e.g., samir@learnmind.edu)"
                             placeholderTextColor={palette.textMuted}
                             autoCapitalize="none"
                           />
@@ -515,12 +653,48 @@ export default function TeacherDashboardScreen() {
                             <Text style={styles.actionText}>Add</Text>
                           </Pressable>
                         </View>
+
+                        <ScalePressable
+                          style={[
+                            styles.uploadGroupBtn,
+                            {
+                              backgroundColor: palette.surfaceTintIndigo,
+                              borderColor: palette.primary,
+                            },
+                          ]}
+                          onPress={() => void handleUploadFileToBatch(b)}
+                        >
+                          <Ionicons name="cloud-upload-outline" size={15} color={palette.primary} />
+                          <Text style={[styles.attachBtnText, { color: palette.primary }]}>
+                            {uploadingToBatchId === b.batchId
+                              ? "Uploading to Group..."
+                              : "Upload Study File to This Group"}
+                          </Text>
+                        </ScalePressable>
+
+                        {(b.materials?.length ?? 0) > 0 && (
+                          <View style={{ marginTop: 8, gap: 4 }}>
+                            <Text style={[styles.smallLabel, { color: palette.primary, marginBottom: 2 }]}>
+                              Shared in Group ({b.materials?.length}):
+                            </Text>
+                            {b.materials?.map((mat) => (
+                              <Text
+                                key={mat.lessonId}
+                                style={[styles.topicMeta, { color: palette.textSecondary }]}
+                                numberOfLines={1}
+                              >
+                                • {mat.title}
+                                {mat.attachmentFilename ? ` (${mat.attachmentFilename})` : ""}
+                              </Text>
+                            ))}
+                          </View>
+                        )}
                       </View>
                     ))}
                   </View>
                 </FadeSlideIn>
 
-                {/* 2. Publish Lesson with Topic & Student Targeting */}
+                {/* 2. Upload / Publish Lesson with Topic & Batch/Student Targeting */}
                 <FadeSlideIn delay={90}>
                   <View
                     style={[
@@ -529,7 +703,7 @@ export default function TeacherDashboardScreen() {
                     ]}
                   >
                     <Text style={[styles.label, { color: palette.primary }]}>
-                      PUBLISH LESSON
+                      UPLOAD LESSON FOR TOPIC, BATCH OR STUDENTS
                     </Text>
 
                     <TextInput
@@ -543,11 +717,13 @@ export default function TeacherDashboardScreen() {
                       ]}
                       value={lessonTitle}
                       onChangeText={setLessonTitle}
-                      placeholder="Lesson Title"
+                      placeholder="Lesson Title (e.g., BGP Interdomain Routing)"
                       placeholderTextColor={palette.textMuted}
                     />
 
-                    <Text style={[styles.smallLabel, { color: palette.textMuted }]}>Topic:</Text>
+                    <Text style={[styles.smallLabel, { color: palette.textMuted }]}>
+                      Choose Topic (or Create New Topic):
+                    </Text>
                     <View style={styles.chipRow}>
                       {courseTopics.map((tp) => {
                         const active = selectedTopicId === tp.topicId;
@@ -610,20 +786,20 @@ export default function TeacherDashboardScreen() {
                         ]}
                         value={newTopicTitle}
                         onChangeText={setNewTopicTitle}
-                        placeholder="New Topic Name"
+                        placeholder="Enter New Topic Name"
                         placeholderTextColor={palette.textMuted}
                       />
                     )}
 
                     <Text style={[styles.smallLabel, { color: palette.textMuted }]}>
-                      Visible To:
+                      Assign Lesson Audience:
                     </Text>
                     <View style={styles.chipRow}>
                       {(
                         [
-                          { id: "all", label: "All Students" },
-                          { id: "batch", label: "Student Group" },
-                          { id: "students", label: "Selected Students" },
+                          { id: "all", label: "All Course Students" },
+                          { id: "batch", label: "Specific Batch" },
+                          { id: "students", label: "Specific Students" },
                         ] as const
                       ).map((opt) => {
                         const active = targetAudienceMode === opt.id;
@@ -658,7 +834,7 @@ export default function TeacherDashboardScreen() {
                       <View style={styles.chipRow}>
                         {batches.length === 0 ? (
                           <Text style={[styles.topicMeta, { color: palette.amber }]}>
-                            Create a student group above first.
+                            Create a batch above first to assign a lesson to it.
                           </Text>
                         ) : (
                           batches.map((b) => {
@@ -779,7 +955,7 @@ export default function TeacherDashboardScreen() {
                       value={lessonContent}
                       onChangeText={setLessonContent}
                       multiline
-                      placeholder="Write lesson material or attach a PDF/PPTX/TXT file below..."
+                      placeholder="Write lesson material or notes (or attach a PDF/PPTX/TXT file below)..."
                       placeholderTextColor={palette.textMuted}
                     />
 
@@ -796,7 +972,7 @@ export default function TeacherDashboardScreen() {
                       >
                         <Ionicons name="attach" size={17} color={palette.primary} />
                         <Text style={[styles.attachBtnText, { color: palette.primary }]}>
-                          {attachedFile ? attachedFile.filename : "Attach File"}
+                          {attachedFile ? attachedFile.filename : "Attach PDF/PPTX/Notes"}
                         </Text>
                       </ScalePressable>
 
@@ -812,6 +988,150 @@ export default function TeacherDashboardScreen() {
                     </View>
                   </View>
                 </FadeSlideIn>
+
+                {/* 3. Class Overview (Restored) */}
+                <View
+                  style={[
+                    styles.card,
+                    { backgroundColor: palette.surface, borderColor: palette.border },
+                  ]}
+                >
+                  <Text style={[styles.label, { color: palette.primary }]}>
+                    {(analytics?.courseTitle ?? COURSE_LABELS[courseId] ?? "Course").toUpperCase()} ·
+                    CLASS OVERVIEW
+                  </Text>
+                  <View style={styles.kpiRow}>
+                    <View
+                      style={[
+                        styles.kpiBox,
+                        { backgroundColor: palette.surfaceSoft, borderColor: palette.border },
+                      ]}
+                    >
+                      <Text style={[styles.kpiVal, { color: palette.primary }]}>
+                        {analytics?.enrolledStudents ?? 2}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: palette.textMuted }]}>Students</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.kpiBox,
+                        { backgroundColor: palette.surfaceSoft, borderColor: palette.border },
+                      ]}
+                    >
+                      <Text style={[styles.kpiVal, { color: palette.primary }]}>
+                        {analytics?.assessmentAttempts ?? 3}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: palette.textMuted }]}>Quizzes</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.kpiBox,
+                        { backgroundColor: palette.surfaceSoft, borderColor: palette.border },
+                      ]}
+                    >
+                      <Text style={[styles.kpiVal, { color: palette.primary }]}>
+                        {analytics?.pendingAIDrafts ??
+                          drafts.filter((d) => d.status === "draft").length}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: palette.textMuted }]}>
+                        Pending Quizzes
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text style={[styles.rosterLine, { color: palette.textSecondary }]}>
+                    Active Students: {students.map((s) => s.displayName).join(", ") || "Mandev, Samir"}
+                  </Text>
+
+                  {analytics?.topicSummaries.map((t) => (
+                    <View
+                      key={t.topicId}
+                      style={[styles.topicRow, { borderTopColor: palette.border }]}
+                    >
+                      <Text style={[styles.topicTitle, { color: palette.text }]}>{t.title}</Text>
+                      <Text style={[styles.topicMeta, { color: palette.textMuted }]}>
+                        Class avg:{" "}
+                        {t.averageMasteryEstimate !== null
+                          ? `${Math.round(t.averageMasteryEstimate * 100)}%`
+                          : "Ready for first quiz"}{" "}
+                        · Needs support: {t.studentsBelowThreshold}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+
+                {classTraps.length > 0 && (
+                  <View
+                    style={[
+                      styles.card,
+                      { backgroundColor: palette.surface, borderColor: palette.border },
+                    ]}
+                  >
+                    <Text style={[styles.label, { color: palette.primary }]}>
+                      TOP ANONYMIZED CLASS MISCONCEPTION TRAPS
+                    </Text>
+                    {classTraps.map((tr) => (
+                      <View
+                        key={tr.trapId}
+                        style={[styles.topicRow, { borderTopColor: palette.border }]}
+                      >
+                        <Text style={[styles.topicTitle, { color: palette.text }]}>
+                          {tr.topicTitle} · {tr.mistakeFrequencyPct}% trap rate
+                        </Text>
+                        <Text style={[styles.topicMeta, { color: palette.textMuted }]}>
+                          {tr.flawedClaim}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+                <View
+                  style={[
+                    styles.card,
+                    { backgroundColor: palette.surface, borderColor: palette.border },
+                  ]}
+                >
+                  <Text style={[styles.label, { color: palette.primary }]}>
+                    AI QUIZ APPROVAL QUEUE
+                  </Text>
+                  {drafts.length === 0 ? (
+                    <Text style={[styles.meta, { color: palette.textMuted }]}>
+                      All quiz drafts for this subject have been reviewed.
+                    </Text>
+                  ) : (
+                    drafts.map((g) => (
+                      <View
+                        key={g.generationId}
+                        style={[styles.draftBox, { borderTopColor: palette.border }]}
+                      >
+                        <Text style={[styles.topicTitle, { color: palette.text }]}>
+                          AI Quiz Draft · {g.status.toUpperCase()}
+                        </Text>
+                        <Text style={[styles.topicMeta, { color: palette.textMuted }]}>
+                          {g.payload.mcqs?.length ?? 0} multiple-choice ·{" "}
+                          {g.payload.trueFalse?.length ?? 0} true/false questions
+                        </Text>
+                        {g.status === "draft" && (
+                          <View style={styles.actionRow}>
+                            <Pressable
+                              style={[styles.actionBtn, { backgroundColor: "#059669" }]}
+                              onPress={() => void reviewDraft(g.generationId, "approved")}
+                            >
+                              <Text style={styles.actionText}>Approve &amp; Publish</Text>
+                            </Pressable>
+                            <Pressable
+                              style={[styles.actionBtn, { backgroundColor: "#DC2626" }]}
+                              onPress={() => void reviewDraft(g.generationId, "rejected")}
+                            >
+                              <Text style={styles.actionText}>Decline</Text>
+                            </Pressable>
+                          </View>
+                        )}
+                      </View>
+                    ))
+                  )}
+                </View>
               </>
             )}
           </>
@@ -925,6 +1245,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  uploadGroupBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderRadius: 10,
+    paddingVertical: 9,
+    marginTop: 10,
+  },
   attachBtn: {
     flex: 1,
     flexDirection: "row",
@@ -948,8 +1279,22 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   warning: { fontSize: 13, lineHeight: 19, marginBottom: 8 },
+  kpiRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
+  kpiBox: {
+    flex: 1,
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    alignItems: "center",
+  },
+  kpiVal: { fontSize: 20, fontWeight: "bold" },
+  kpiLbl: { fontSize: 11, marginTop: 2 },
+  rosterLine: { fontSize: 12, fontWeight: "600", marginBottom: 8 },
+  meta: { fontSize: 12, marginBottom: 4 },
+  topicRow: { paddingVertical: 8, borderTopWidth: 1 },
   topicTitle: { fontSize: 14, fontWeight: "700" },
   topicMeta: { fontSize: 12, marginTop: 2 },
+  draftBox: { paddingVertical: 10, borderTopWidth: 1 },
   actionRow: { flexDirection: "row", gap: 10, marginTop: 8 },
   actionBtn: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: "center" },
   actionText: { color: "#FFFFFF", fontWeight: "bold", fontSize: 12 },

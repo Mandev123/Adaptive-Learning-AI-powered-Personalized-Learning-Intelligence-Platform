@@ -150,7 +150,7 @@ export default function HomeScreen() {
                     : user.displayName.split(" ")[0]}
                 </Text>
                 <Text style={styles.subtitle}>
-                  Your personalized study space
+                  Adaptive learning pace tailored to your Digital Twin
                 </Text>
               </View>
 
@@ -206,7 +206,7 @@ export default function HomeScreen() {
             <View style={[styles.recAccentStrip, { backgroundColor: palette.primary }]} />
             <View style={styles.recTopRow}>
               <Text style={[styles.cardLabel, { color: palette.textMuted }]}>
-                NEXT FOR YOU
+                RECOMMENDED NEXT ACTIVITY
               </Text>
               <View style={[styles.recBadge, { backgroundColor: palette.surfaceTintIndigo }]}>
                 <Text style={[styles.recBadgeText, { color: palette.primary }]}>
@@ -279,7 +279,7 @@ export default function HomeScreen() {
             <View style={styles.progressHeader}>
               <View>
                 <Text style={[styles.cardLabel, { color: palette.textMuted }]}>
-                  OVERALL PROGRESS
+                  DIGITAL TWIN ESTIMATE
                 </Text>
                 <Text style={[styles.progressNumber, { color: palette.primary }]}>
                   {overallPercent}%
@@ -287,7 +287,7 @@ export default function HomeScreen() {
                 <Text style={[styles.progressDescription, { color: palette.textMuted }]}>
                   {twin
                     ? `${twin.topicsTracked} topics tracked`
-                    : "Take a quiz to personalize"}
+                    : "Starter estimate · Take a quiz to personalize"}
                 </Text>
               </View>
               <View
@@ -354,10 +354,10 @@ export default function HomeScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.simLaunchTitle, { color: palette.text }]}>
-                Study Path Simulator
+                Branching Topic Simulator
               </Text>
               <Text style={[styles.simLaunchDescription, { color: palette.textSecondary }]}>
-                Preview what unlocks next as you master topics.
+                Explore subject topic trees &amp; test what-if progress across 5 subjects.
               </Text>
             </View>
             <Ionicons name="arrow-forward-circle" size={26} color={palette.purple} />
@@ -369,7 +369,7 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: palette.text }]}>Continue Learning</Text>
             <Text style={[styles.sectionSubtitle, { color: palette.textMuted }]}>
-              Pick up where you left off
+              Lessons with stable IDs and topic quizzes
             </Text>
           </View>
 

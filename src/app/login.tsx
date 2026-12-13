@@ -396,10 +396,10 @@ export default function LoginScreen() {
             ]}
           >
             <Text style={[styles.quickTitle, { color: palette.text }]}>
-              Quick Sign-In
+              Quick Sign-In (Ready Profiles)
             </Text>
             <Text style={[styles.quickSub, { color: palette.textMuted }]}>
-              Tap any profile to enter right away
+              Tap any student or professor profile to enter directly (password: learnmind123)
             </Text>
             <View style={styles.quickGrid}>
               {QUICK_PROFILES.map((p) => {

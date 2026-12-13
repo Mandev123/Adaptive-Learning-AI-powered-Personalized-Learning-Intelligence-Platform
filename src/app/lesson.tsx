@@ -82,7 +82,7 @@ export default function LessonScreen() {
             <FadeSlideIn delay={0}>
               <View style={[styles.heroCard, { backgroundColor: palette.navy }]}>
                 <AuroraDecor dark />
-                <Text style={styles.heroEyebrow}>LESSON</Text>
+                <Text style={styles.heroEyebrow}>STUDY MODULE</Text>
                 <Text style={styles.heading}>
                   {lesson?.title ?? title ?? "Lesson Details"}
                 </Text>
@@ -92,7 +92,7 @@ export default function LessonScreen() {
                 </Text>
                 <View style={styles.masteryPill}>
                   <Text style={styles.masteryPillText}>
-                    Mastery:{" "}
+                    Topic Mastery Estimate:{" "}
                     {lesson?.topicMastery !== undefined && lesson?.topicMastery !== null
                       ? `${Math.round(lesson.topicMastery * 100)}%`
                       : `${progress ?? "0"}%`}
@@ -109,7 +109,7 @@ export default function LessonScreen() {
                 ]}
               >
                 <Text style={[styles.sectionTitle, { color: palette.primary }]}>
-                  Study Notes
+                  Learning Material
                 </Text>
                 <Text style={[styles.content, { color: palette.text }]}>
                   {lesson?.contentMarkdown ??
@@ -148,11 +148,11 @@ export default function LessonScreen() {
                 })
               }
             >
-              <Text style={styles.primaryBtnText}>Take Quick Quiz →</Text>
+              <Text style={styles.primaryBtnText}>Take Topic Quiz (Update Twin) →</Text>
             </ScalePressable>
 
             <ScalePressable style={styles.secondaryBtn} onPress={() => void handleComplete()}>
-              <Text style={styles.secondaryBtnText}>Mark as Completed</Text>
+              <Text style={styles.secondaryBtnText}>Mark Lesson Completed</Text>
             </ScalePressable>
           </>
         )}

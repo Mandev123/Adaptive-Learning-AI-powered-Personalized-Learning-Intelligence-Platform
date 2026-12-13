@@ -241,10 +241,10 @@ export default function DigitalTwinScreen() {
         <FadeSlideIn delay={0}>
           <View style={[styles.topHeroBanner, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
-            <Text style={styles.topEyebrow}>LEARNING PROGRESS</Text>
+            <Text style={styles.topEyebrow}>COGNITIVE DIGITAL TWIN</Text>
             <Text style={styles.heading}>My Digital Twin</Text>
             <Text style={styles.sub}>
-              {user.displayName}&apos;s strengths, focus areas, and readiness.
+              {user.displayName}&apos;s live learning profile — what you know well, what to practice next, and how ready you are.
             </Text>
           </View>
         </FadeSlideIn>
@@ -291,10 +291,10 @@ export default function DigitalTwinScreen() {
 
             <Text style={[styles.plainSummary, { color: palette.textSecondary }]}>
               {usingStarterPreview
-                ? `Starter view · Practice ${weakestTopic.title} (${Math.round(weakestTopic.mastery * 100)}%) first to personalize your progress.`
+                ? `Starter preview shown until you finish your first quiz. Focus first on ${weakestTopic.title} (${Math.round(weakestTopic.mastery * 100)}%) to reach the 70% mastery goal.`
                 : focusAreas.length > 0
-                  ? `Strong in ${strengths.length} topic(s). Reviewing ${weakestTopic.title} (${Math.round(weakestTopic.mastery * 100)}%) gives the fastest boost.`
-                  : `Great work! All tracked topics are at or above your 70% goal.`}
+                  ? `You are strong in ${strengths.length} topic(s). Reviewing ${weakestTopic.title} (${Math.round(weakestTopic.mastery * 100)}%) will give you the fastest boost.`
+                  : `Great work! Every tracked topic is currently at or above your 70% mastery target.`}
             </Text>
 
             <View style={styles.statGrid}>
@@ -350,7 +350,7 @@ export default function DigitalTwinScreen() {
           >
             <View style={styles.sectionHeader}>
               <Ionicons name="alert-circle-outline" size={18} color="#D97706" />
-              <Text style={[styles.sectionTitle, { color: palette.text }]}>Focus Areas</Text>
+              <Text style={[styles.sectionTitle, { color: palette.text }]}>Focus Areas (Goal: 70%+)</Text>
             </View>
             {focusAreas.length === 0 ? (
               <Text style={styles.emptyGood}>
@@ -423,10 +423,10 @@ export default function DigitalTwinScreen() {
           >
             <View style={styles.sectionHeaderBetween}>
               <Text style={[styles.kicker, { color: palette.primary }]}>
-                TOPIC PROGRESS
+                {usingStarterPreview ? "STARTER TOPIC SNAPSHOT" : "TOPIC-BY-TOPIC PROGRESS"}
               </Text>
               <Text style={[styles.legendText, { color: palette.textMuted }]}>
-                {displayTopics.length} topics
+                {usingStarterPreview ? "Sample baseline" : `${displayTopics.length} tracked`}
               </Text>
             </View>
 

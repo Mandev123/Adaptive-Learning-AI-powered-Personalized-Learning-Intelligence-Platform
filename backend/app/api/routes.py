@@ -28,6 +28,7 @@ from app.models.schemas import (
     AssessmentSubmitRequest,
     Base64DocumentUploadRequest,
     BatchCreateRequest,
+    BatchFileUploadRequest,
     BatchJoinRequest,
     BatchMembersRequest,
     BranchSimulationRequest,
@@ -69,10 +70,8 @@ from app.services.novel_intelligence import (
 from app.services.planner import generate_study_plan, recalculate_study_plan
 from app.services.rag import (
     answer_with_rag_tutor,
-    extract_pages_from_bytes,
     generate_quiz_draft_from_notes,
     ingest_document,
-    validate_upload,
 )
 from app.services.rate_limit import SlidingWindowRateLimiter
 from app.services.recommender import recommend_next_activities
@@ -906,6 +905,26 @@ def upload_base64_document(
     )
 
 
+def _doc_visible_to_user(
+    doc: dict[str, Any],
+    user: AuthUser,
+    allowed_course_ids: set[str],
+    user_batch_ids: set[str],
+) -> bool:
+    if user.role == "admin" or doc["uid"] == user.uid:
+        return True
+    if doc["courseId"] in user.assigned_course_ids:
+        return True
+    vis = str(doc.get("visibility") or "private")
+    if vis == "course" and doc["courseId"] in allowed_course_ids:
+        return True
+    if vis.startswith("batch:"):
+        return vis.split(":", 1)[1] in user_batch_ids
+    if vis.startswith("students:"):
+        return user.uid in vis.split(":", 1)[1].split(",")
+    return False
+
+
 @router.get("/documents", tags=["documents"])
 def list_my_documents(
     course_id: Optional[str] = Query(default=None, alias="courseId"),
@@ -916,13 +935,11 @@ def list_my_documents(
     enrolled_ids = {e["courseId"] for e in repo.list_enrollments_for_user(user.uid)}
     published_ids = {c["courseId"] for c in repo.list_courses() if c.get("isPublished")}
     allowed_course_ids = enrolled_ids | set(user.assigned_course_ids) | published_ids
+    user_batch_ids = {b["batchId"] for b in repo.list_batches(member_uid=user.uid)}
     visible = [
         d
         for d in all_docs
-        if user.role == "admin"
-        or d["uid"] == user.uid
-        or (d.get("visibility") == "course" and d["courseId"] in allowed_course_ids)
-        or (d["courseId"] in user.assigned_course_ids)
+        if _doc_visible_to_user(d, user, allowed_course_ids, user_batch_ids)
     ]
     return {"documents": visible}
 
@@ -937,13 +954,10 @@ def get_document_status(
     if not doc:
         raise ApiError(404, "DOCUMENT_NOT_FOUND", f"Document '{document_id}' not found.")
     enrolled_ids = {e["courseId"] for e in repo.list_enrollments_for_user(user.uid)}
-    can_view = (
-        user.role == "admin"
-        or doc["uid"] == user.uid
-        or (doc.get("visibility") == "course" and doc["courseId"] in enrolled_ids)
-        or (doc["courseId"] in user.assigned_course_ids)
-    )
-    if not can_view:
+    published_ids = {c["courseId"] for c in repo.list_courses() if c.get("isPublished")}
+    allowed_course_ids = enrolled_ids | set(user.assigned_course_ids) | published_ids
+    user_batch_ids = {b["batchId"] for b in repo.list_batches(member_uid=user.uid)}
+    if not _doc_visible_to_user(doc, user, allowed_course_ids, user_batch_ids):
         raise ApiError(403, "DOCUMENT_ACCESS_DENIED", "You do not have access to this document.")
     return doc
 
@@ -1371,7 +1385,11 @@ def verify_class_trap_choice(
 
 
 # --- Professor Student Batches & Lesson Publishing ---
-def _format_batch(batch: dict[str, Any], users_by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _format_batch(
+    batch: dict[str, Any],
+    users_by_id: dict[str, dict[str, Any]],
+    all_lessons: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     members = []
     for uid in batch.get("memberUids", []):
         u = users_by_id.get(uid)
@@ -1382,11 +1400,25 @@ def _format_batch(batch: dict[str, Any], users_by_id: dict[str, dict[str, Any]])
                 "email": u.get("email", "") if u else "",
             }
         )
+    batch_materials = [
+        {
+            "lessonId": l["lessonId"],
+            "title": l["title"],
+            "courseId": l["courseId"],
+            "topicId": l["topicId"],
+            "difficulty": l.get("difficulty", "Intermediate"),
+            "attachmentFilename": l.get("attachmentFilename"),
+        }
+        for l in (all_lessons or [])
+        if l.get("targetBatchId") == batch["batchId"]
+    ]
     code = batch["inviteCode"]
     return {
         **batch,
         "members": members,
         "memberCount": len(members),
+        "materials": batch_materials,
+        "materialCount": len(batch_materials),
         "inviteLink": f"adaptivelearning://join?code={code}",
         "webInviteLink": f"https://learnmind-ai.app/join?code={code}",
     }
@@ -1415,6 +1447,7 @@ def list_user_batches(
     repo: DatabaseRepository = Depends(get_repo),
 ) -> dict[str, Any]:
     users_by_id = {u["uid"]: u for u in repo.list_users()}
+    all_lessons = repo.list_lessons()
     if user.role in ("teacher", "admin"):
         raw_batches = (
             repo.list_batches()
@@ -1423,7 +1456,7 @@ def list_user_batches(
         )
     else:
         raw_batches = repo.list_batches(member_uid=user.uid)
-    return {"batches": [_format_batch(b, users_by_id) for b in raw_batches]}
+    return {"batches": [_format_batch(b, users_by_id, all_lessons) for b in raw_batches]}
 
 
 @router.post("/batches", tags=["batches"])
@@ -1472,7 +1505,7 @@ def create_student_batch(
         }
     )
     users_by_id = {u["uid"]: u for u in repo.list_users()}
-    return _format_batch(batch, users_by_id)
+    return _format_batch(batch, users_by_id, repo.list_lessons())
 
 
 @router.post("/batches/{batch_id}/members", tags=["batches"])
@@ -1519,7 +1552,7 @@ def update_batch_members(
     remove_set = set(body.removeUids)
     members = [m for m in members if m not in remove_set]
     updated = repo.upsert_batch({**batch, "memberUids": members})
-    return _format_batch(updated, users_by_id)
+    return _format_batch(updated, users_by_id, repo.list_lessons())
 
 
 @router.post("/batches/join", tags=["batches"])
@@ -1553,8 +1586,89 @@ def join_batch_by_invite(
     users_by_id = {u["uid"]: u for u in repo.list_users()}
     return {
         "joined": True,
-        "batch": _format_batch(updated, users_by_id),
+        "batch": _format_batch(updated, users_by_id, repo.list_lessons()),
         "message": f"Joined batch '{updated['name']}'!",
+    }
+
+
+def _decode_base64_payload(raw_b64: str) -> bytes:
+    payload_str = raw_b64.strip()
+    if "," in payload_str and payload_str.lower().startswith("data:"):
+        payload_str = payload_str.split(",", 1)[1]
+    return base64.b64decode(payload_str, validate=False)
+
+
+@router.post("/batches/{batch_id}/files", tags=["batches"])
+def upload_file_to_batch(
+    batch_id: str,
+    body: BatchFileUploadRequest,
+    user: AuthUser = Depends(require_teacher_or_admin),
+    settings: Settings = Depends(get_settings),
+    repo: DatabaseRepository = Depends(get_repo),
+) -> dict[str, Any]:
+    batch = repo.get_batch(batch_id)
+    if not batch:
+        raise ApiError(404, "BATCH_NOT_FOUND", f"Batch '{batch_id}' not found.")
+    if user.role != "admin" and batch["teacherUid"] != user.uid:
+        raise ApiError(403, "FORBIDDEN", "You can only upload files to batches you created.")
+
+    try:
+        raw_bytes = _decode_base64_payload(body.fileBase64)
+    except Exception as exc:
+        raise ApiError(400, "INVALID_FILE", f"Could not decode attached file: {exc}")
+
+    course_id = batch.get("courseId") or "course_networks"
+    topics = repo.list_topics(course_id)
+    topic_id = body.topicId or (topics[0]["topicId"] if topics else "topic_tcp_ip")
+
+    doc = ingest_document(
+        repo=repo,
+        user=user,
+        course_id=course_id,
+        topic_id=topic_id,
+        filename=body.filename.strip() or "group_notes.txt",
+        mime_type=body.mimeType or "application/octet-stream",
+        raw_bytes=raw_bytes,
+        max_bytes=settings.max_upload_bytes,
+        visibility=f"batch:{batch_id}",
+    )
+
+    chunks = repo.list_document_chunks(document_id=doc["documentId"])
+    content_md = "\n\n".join(c.get("text", "") for c in chunks if c.get("text"))
+    teacher_profile = repo.get_user(user.uid)
+    teacher_name = (teacher_profile or {}).get("displayName") or user.email
+    course = repo.get_course(course_id) or {}
+    lesson_title = (body.title or "").strip() or doc["filename"]
+    lesson_id = f"lesson_{uuid.uuid4().hex[:8]}"
+
+    repo.upsert_lesson(
+        {
+            "lessonId": lesson_id,
+            "courseId": course_id,
+            "topicId": topic_id,
+            "title": lesson_title,
+            "description": f"Shared in group {batch['name']} by {teacher_name}",
+            "difficulty": "Intermediate",
+            "subject": course.get("subject", course.get("title", "General")),
+            "estimatedMinutes": 15,
+            "order": len(repo.list_lessons(course_id)) + 1,
+            "contentMarkdown": content_md or f"Attached file: {doc['filename']}",
+            "checkpoints": [],
+            "isAIGenerated": False,
+            "isSampleData": False,
+            "targetBatchId": batch_id,
+            "targetStudentUids": [],
+            "attachmentFilename": doc["filename"],
+            "createdByUid": user.uid,
+        }
+    )
+
+    users_by_id = {u["uid"]: u for u in repo.list_users()}
+    return {
+        "uploaded": True,
+        "document": doc,
+        "lessonId": lesson_id,
+        "batch": _format_batch(batch, users_by_id, repo.list_lessons()),
     }
 
 
@@ -1603,23 +1717,33 @@ def publish_teacher_lesson(
     attachment_name: str | None = None
     if body.fileBase64 and body.filename:
         try:
-            raw_bytes = base64.b64decode(body.fileBase64)
+            raw_bytes = _decode_base64_payload(body.fileBase64)
         except Exception as exc:
             raise ApiError(400, "INVALID_FILE", f"Could not decode attached file: {exc}")
-        ext = validate_upload(
-            body.filename,
-            body.mimeType or "application/octet-stream",
-            raw_bytes,
-            settings.max_upload_bytes,
+
+        vis = (
+            f"batch:{body.targetBatchId}"
+            if body.targetBatchId
+            else (
+                f"students:{','.join(body.targetStudentUids)}"
+                if body.targetStudentUids
+                else "course"
+            )
         )
-        pages = extract_pages_from_bytes(
-            ext,
-            raw_bytes,
+        ingested = ingest_document(
+            repo=repo,
+            user=user,
+            course_id=body.courseId,
+            topic_id=topic_id,
             filename=body.filename,
             mime_type=body.mimeType or "application/octet-stream",
+            raw_bytes=raw_bytes,
+            max_bytes=settings.max_upload_bytes,
+            visibility=vis,
         )
+        chunks = repo.list_document_chunks(document_id=ingested["documentId"])
         extracted_text = "\n\n".join(
-            f"### {p['pageOrSlide']}\n{p['text']}" for p in pages if p.get("text")
+            f"### {p['pageOrSlide']}\n{p['text']}" for p in chunks if p.get("text")
         )
         attachment_name = body.filename
         if extracted_text:

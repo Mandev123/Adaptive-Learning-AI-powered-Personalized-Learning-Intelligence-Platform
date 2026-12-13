@@ -209,10 +209,10 @@ export default function PlannerScreen() {
         <FadeSlideIn delay={0}>
           <View style={[styles.heroBanner, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
-            <Text style={styles.heroEyebrow}>SCHEDULE</Text>
+            <Text style={styles.heroEyebrow}>EXAM READINESS &amp; SCHEDULE</Text>
             <Text style={styles.heading}>Study Planner</Text>
             <Text style={styles.subtitle}>
-              Daily study tasks tailored to your exam dates.
+              Personalized daily tasks tailored to your exam dates and topic progress.
             </Text>
           </View>
         </FadeSlideIn>
@@ -224,7 +224,7 @@ export default function PlannerScreen() {
             { backgroundColor: palette.surface, borderColor: palette.border },
           ]}
         >
-          <Text style={[styles.label, { color: palette.primary }]}>EXAM READINESS FORECAST</Text>
+          <Text style={[styles.label, { color: palette.primary }]}>COUNTERFACTUAL EXAM-DAY SCORE FORECAST</Text>
           <View style={styles.forecastRow}>
             <View style={styles.forecastStat}>
               <Text style={styles.forecastVal}>{forecast.currentReadinessPct}%</Text>
@@ -267,7 +267,7 @@ export default function PlannerScreen() {
           { backgroundColor: palette.surface, borderColor: palette.border },
         ]}
       >
-        <Text style={[styles.label, { color: palette.primary }]}>CREATE STUDY PLAN</Text>
+        <Text style={[styles.label, { color: palette.primary }]}>CREATE A STUDY PLAN</Text>
         <TextInput
           style={styles.input}
           value={title}

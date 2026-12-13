@@ -68,13 +68,19 @@ export default function LessonsScreen() {
         <FadeSlideIn delay={0}>
           <View style={[styles.heroHeader, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
-            <Text style={styles.eyebrow}>COURSES</Text>
+            <Text style={styles.eyebrow}>CURRICULUM &amp; GRAPH</Text>
             <Text style={styles.heading}>My Learning</Text>
             <Text style={styles.subtitle}>
-              Browse subjects, study lessons, and practice quizzes.
+              Explore courses, prerequisite topic maps, lessons, and adaptive quizzes.
             </Text>
           </View>
         </FadeSlideIn>
+
+        {isSample && (
+          <Text style={styles.warning}>
+            Offline / Sample Mode: showing saved curriculum data.
+          </Text>
+        )}
 
         {/* Course Selector */}
         <FadeSlideIn delay={60}>
@@ -112,7 +118,7 @@ export default function LessonsScreen() {
             >
               <View style={styles.mapHeaderRow}>
                 <Text style={[styles.sectionLabel, { color: palette.primary }]}>
-                  TOPIC ROADMAP
+                  PREREQUISITE KNOWLEDGE GRAPH
                 </Text>
                 <ScalePressable
                   style={[
@@ -208,7 +214,7 @@ export default function LessonsScreen() {
                 {lesson.completed && (
                   <View style={styles.completedBadge}>
                     <Ionicons name="checkmark-circle" size={14} color="#059669" />
-                    <Text style={styles.completedText}>Completed</Text>
+                    <Text style={styles.completedText}>Lesson viewed/completed</Text>
                   </View>
                 )}
               </View>

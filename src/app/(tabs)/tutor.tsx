@@ -565,10 +565,10 @@ export default function TutorScreen() {
           <View style={[styles.heroBanner, { backgroundColor: palette.navy }]}>
             <AuroraDecor dark />
             <View style={{ flex: 1 }}>
-              <Text style={styles.heroEyebrow}>AI TUTOR</Text>
-              <Text style={styles.heading}>Hi, {firstName}</Text>
+              <Text style={styles.heroEyebrow}>AI TUTOR &amp; ASSISTANT</Text>
+              <Text style={styles.heading}>Hello, {user.displayName}</Text>
               <Text style={styles.subtitle}>
-                Ask study questions, attach notes, or generate a custom quiz.
+                Ask any study question or create a custom quiz from a prompt or uploaded notes.
               </Text>
             </View>
           </View>
@@ -756,14 +756,14 @@ export default function TutorScreen() {
         ]}
       >
         <View style={styles.quizGenHeader}>
-          <Text style={[styles.quizGenTitle, { color: palette.text }]}>Quick Quiz Maker</Text>
+          <Text style={[styles.quizGenTitle, { color: palette.text }]}>Easy Quiz Maker</Text>
         </View>
         <Text style={[styles.quizGenSub, { color: palette.textMuted }]}>
-          Create practice questions from a prompt or your uploaded notes.
+          Create a custom quiz instantly by typing a prompt or choosing an uploaded file.
         </Text>
 
         {/* Option 1: Make Quiz with Prompt */}
-        <Text style={[styles.label, { color: palette.primary }]}>FROM A TOPIC OR PROMPT</Text>
+        <Text style={[styles.label, { color: palette.primary }]}>CREATE QUIZ WITH A PROMPT</Text>
         <TextInput
           style={[
             styles.textField,
@@ -776,7 +776,7 @@ export default function TutorScreen() {
           ]}
           value={quizPrompt}
           onChangeText={setQuizPrompt}
-          placeholder="e.g., Quiz me on TCP Congestion Control"
+          placeholder="e.g., Quiz me on TCP Congestion Control and CIDR Subnetting"
           placeholderTextColor={palette.textMuted}
         />
         <Pressable
@@ -792,7 +792,7 @@ export default function TutorScreen() {
 
         {/* Option 2: Upload Any File & Select from Database */}
         <Text style={[styles.label, { marginTop: 18, color: palette.primary }]}>
-          UPLOAD NOTES
+          OR UPLOAD ANY FILE TO DATABASE
         </Text>
         <Pressable
           style={[
@@ -808,7 +808,9 @@ export default function TutorScreen() {
         >
           <Ionicons name="cloud-upload-outline" size={20} color={palette.primary} />
           <Text style={[styles.fileUploadText, { color: palette.primary }]}>
-            {uploadingFile ? "Uploading..." : "Upload File (PDF, Docs, Images, Notes)"}
+            {uploadingFile
+              ? "Uploading to Database..."
+              : "Upload Any File (PDF, Docs, Images, Code, Notes)"}
           </Text>
         </Pressable>
 
@@ -833,7 +835,7 @@ export default function TutorScreen() {
         {documents.length > 0 && (
           <>
             <Text style={[styles.label, { marginTop: 14, color: palette.primary }]}>
-              UPLOADED NOTES ({documents.length})
+              SAVED NOTES IN DATABASE ({documents.length}) · TAP TO SELECT
             </Text>
             <View style={styles.docList}>
               {documents.map((doc) => {
@@ -872,7 +874,7 @@ export default function TutorScreen() {
                           {doc.filename}
                         </Text>
                         <Text style={[styles.docMeta, { color: palette.textMuted }]}>
-                          {doc.pageCount} page{doc.pageCount === 1 ? "" : "s"}
+                          {doc.pageCount} page(s) · {doc.chunkCount} sections
                         </Text>
                       </View>
                     </Pressable>
@@ -990,7 +992,9 @@ export default function TutorScreen() {
             { backgroundColor: palette.surface, borderColor: palette.border },
           ]}
         >
-          <Text style={[styles.label, { color: palette.primary }]}>QUICK CONCEPT CHECK</Text>
+          <Text style={[styles.label, { color: palette.primary }]}>
+            SPOT THE CLASS TRAP (ANONYMIZED PEER MISTAKES)
+          </Text>
           {classTraps.slice(0, 1).map((trap) => {
             const chosen = trapChoice[trap.trapId];
             const fb = trapFeedback[trap.trapId];

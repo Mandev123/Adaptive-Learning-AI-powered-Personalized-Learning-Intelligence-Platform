@@ -407,7 +407,7 @@ export default function QuizScreen() {
 
             <Text style={styles.heading}>{title ?? "Topic Quiz"}</Text>
             <Text style={styles.subtitle}>
-              Choose the best answer for each question.
+              Select the best option for each question to update your mastery profile.
             </Text>
 
             {questions.length > 0 && !result && (

@@ -234,7 +234,7 @@ export default function BranchSimulatorScreen() {
                 <Text style={styles.heroEyebrow}>STUDY ROADMAP</Text>
                 <Text style={styles.heroHeading}>Learning Path Simulator</Text>
                 <Text style={styles.heroSubtitle}>
-                  Preview how passing topics unlocks the next ones — without changing your real scores.
+                  See what to study first and preview how passing topics unlocks the next ones — your real grades stay safe.
                 </Text>
               </View>
               {actions.length > 0 && (
@@ -247,15 +247,18 @@ export default function BranchSimulatorScreen() {
           </View>
         </FadeSlideIn>
 
-      {/* Quick Tip */}
+      {/* Plain-English 3-Step Guide */}
       <View
         style={[
           styles.guideCard,
           { backgroundColor: palette.surface, borderColor: palette.border },
         ]}
       >
+        <Text style={[styles.guideTitle, { color: palette.primary }]}>How to use this page (3 quick steps)</Text>
+        <Text style={[styles.guideStep, { color: palette.textSecondary }]}>1. Pick a subject below.</Text>
+        <Text style={[styles.guideStep, { color: palette.textSecondary }]}>2. Tap any topic box to see what you need before starting it.</Text>
         <Text style={[styles.guideStep, { color: palette.textSecondary }]}>
-          Pick a subject, tap any topic, and preview what unlocks when you pass its quiz.
+          3. Tap &ldquo;Suppose I Pass Quiz&rdquo; to preview what unlocks next without changing your real scores.
         </Text>
       </View>
 
